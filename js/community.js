@@ -202,7 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const r = await sb.from('photos').insert({ user_name: nameOf(me), place: d.querySelector('#ad-place').value.trim(), caption: d.querySelector('#ad-cap').value.trim() || null, category: d.querySelector('#ad-cat').value, path });
         if (r.error) { await sb.storage.from('photos').remove([path]); throw r.error; }
         d.close(); load();
-      } catch (er) { msg('تعذّر النشر. حاول مرة ثانية.'); go.disabled = false; }
+      } catch (er) { console.error(er); msg('تعذّر النشر: ' + ((er && (er.message || er.error_description)) || 'خطأ غير معروف')); go.disabled = false; }
     };
     open(d);
   }
