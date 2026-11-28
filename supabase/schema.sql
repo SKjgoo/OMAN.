@@ -40,3 +40,22 @@ language plpgsql security definer set search_path = public, auth as $$
 begin delete from auth.users where id = auth.uid(); end $$;
 revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
+
+-- دوال المشرف (قائمة المسجلين وحذف حساب)
+create or replace function public.admin_users() returns table(id uuid, email text, name text, created_at timestamptz, last_sign_in_at timestamptz, photos bigint)
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  return query select u.id, u.email::text, coalesce(u.raw_user_meta_data->>'name','')::text, u.created_at, u.last_sign_in_at,
+    (select count(*) from public.photos p where p.user_id = u.id) from auth.users u order by u.created_at desc;
+end $$;
+create or replace function public.admin_delete_user(uid uuid) returns void
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  delete from auth.users where id = uid;
+end $$;
+revoke all on function public.admin_users() from public, anon;
+revoke all on function public.admin_delete_user(uuid) from public, anon;
+grant execute on function public.admin_users() to authenticated;
+grant execute on function public.admin_delete_user(uuid) to authenticated;

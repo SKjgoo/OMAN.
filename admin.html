@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="لوحة التحكم">
 <meta name="theme-color" content="#f6f1e6">
 <title>لوحة التحكم | اكتشف عُمان</title>
-<link rel="stylesheet" href="css/style.css?v=104">
+<link rel="stylesheet" href="css/style.css?v=105">
 <style>
 body{padding:16px;max-width:760px;margin:0 auto}h1{font-size:1.4rem}.box{background:var(--card,#fff);border:1px solid var(--line,#d9cfb8);border-radius:14px;padding:14px;margin:14px 0}
 label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;border:1px solid var(--line,#d9cfb8);border-radius:10px;background:#fff;color:#1c2b2f}
@@ -33,7 +33,7 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
   <div class="row"><button class="btn2" id="save-tok" type="button">دخول</button><button class="btn2 red" id="out" type="button">تسجيل خروج</button></div>
 </div>
 
-<div class="row" id="tabs" hidden><button class="btn2" type="button" data-tab="prog" style="font-weight:700">برامج الرحلات</button><button class="btn2" type="button" data-tab="dest">الوجهات</button><button class="btn2" type="button" data-tab="ed">نصوص الموقع</button><button class="btn2 red" type="button" id="out2" style="flex:0 0 auto">خروج</button></div>
+<div class="row" id="tabs" hidden><button class="btn2" type="button" data-tab="prog" style="font-weight:700">برامج الرحلات</button><button class="btn2" type="button" data-tab="dest">الوجهات</button><button class="btn2" type="button" data-tab="ed">نصوص الموقع</button><button class="btn2" type="button" data-tab="cm">المجتمع</button><button class="btn2 red" type="button" id="out2" style="flex:0 0 auto">خروج</button></div>
 <div id="tab-prog">
 <div class="box" id="list-box" hidden><b>البرامج المنشورة</b><div id="list"></div></div>
 
@@ -273,7 +273,88 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
 </script>
 </div>
 
-<script src="js/data.js?v=104"></script>
+<div id="tab-cm" hidden>
+<div class="box" id="cm-login"><b>دخول المشرف (Supabase)</b>
+  <p class="muted" style="font-size:.85rem">بنفس إيميل وكلمة مرور حسابك في صفحة «صور المجتمع» (Osidy2010@gmail.com).</p>
+  <label>الإيميل <input id="cm-e" type="email" dir="ltr" autocomplete="email"></label>
+  <label>كلمة المرور <input id="cm-p" type="password" dir="ltr" autocomplete="current-password"></label>
+  <div class="row"><button class="btn2" id="cm-go" type="button">دخول</button></div>
+</div>
+<div id="cm-body" hidden>
+  <div class="box"><div class="row" style="align-items:center"><b style="flex:3" id="cm-who"></b><button class="btn2" id="cm-reload" type="button">تحديث</button><button class="btn2 red" id="cm-out" type="button">خروج</button></div></div>
+  <div class="box"><b>الصور <span id="cm-pc" class="muted"></span></b>
+    <input id="cm-q" placeholder="ابحث بالمكان أو الاسم..." style="margin:8px 0">
+    <div id="cm-photos" style="max-height:520px;overflow:auto"></div></div>
+  <div class="box"><b>المسجلون <span id="cm-uc" class="muted"></span></b>
+    <div id="cm-users" style="max-height:420px;overflow:auto;margin-top:8px"></div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+  var URL_='https://wwtxsbvnnizuwdyrqzkf.supabase.co',KEY='sb_publishable_LT2tqeb-ZJyMk7vRqLv85A_g3MjSvex',ADMIN='osidy2010@gmail.com';
+  var CATS={nature:'الطبيعة',castles:'القلاع والحصون',beaches:'الشواطئ',wadis:'الوديان',villages:'القرى'};
+  var $=function(i){return document.getElementById(i)},say=function(t,e){window.ADM.say(t,e)};
+  var sb=null,photos=[],users=[],reps={};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function pub(p){return URL_+'/storage/v1/object/public/photos/'+p}
+  function init(){ if(sb||!window.supabase)return; sb=window.supabase.createClient(URL_,KEY);
+    sb.auth.getSession().then(function(r){gate(r.data.session)}); sb.auth.onAuthStateChange(function(_e,s){gate(s)}) }
+  function gate(s){
+    var ok=s&&s.user&&(s.user.email||'').toLowerCase()===ADMIN;
+    $('cm-login').hidden=!!ok; $('cm-body').hidden=!ok;
+    if(s&&!ok){say('هذا الحساب ليس حساب المشرف.',true);sb.auth.signOut();return}
+    if(ok){$('cm-who').textContent='مشرف: '+s.user.email;reload()}
+  }
+  $('cm-go').onclick=function(){init();say('لحظة...');
+    sb.auth.signInWithPassword({email:$('cm-e').value.trim(),password:$('cm-p').value}).then(function(r){if(r.error)say('الإيميل أو كلمة المرور غير صحيحة.',true)})};
+  $('cm-out').onclick=function(){sb.auth.signOut()};
+  $('cm-reload').onclick=reload;$('cm-q').oninput=drawPhotos;
+  function reload(){
+    Promise.all([
+      sb.from('photos').select('*').order('created_at',{ascending:false}).limit(500),
+      sb.from('reports').select('photo_id'),
+      sb.rpc('admin_users')
+    ]).then(function(a){
+      if(a[0].error){say('تعذّر تحميل الصور.',true);return}
+      photos=a[0].data||[];reps={};(a[1].data||[]).forEach(function(r){reps[r.photo_id]=(reps[r.photo_id]||0)+1});
+      if(a[2].error){users=[];$('cm-users').innerHTML='<p class="muted">قائمة المسجلين تحتاج كود SQL (انظر التعليمات).</p>'}else{users=a[2].data||[];drawUsers()}
+      drawPhotos();
+    })}
+  function drawPhotos(){
+    var q=$('cm-q').value.trim().toLowerCase();
+    var l=photos.filter(function(p){return !q||(p.place+' '+p.user_name+' '+(p.caption||'')).toLowerCase().indexOf(q)>-1});
+    l.sort(function(a,b){return (reps[b.id]||0)-(reps[a.id]||0)});
+    $('cm-pc').textContent='('+photos.length+')';
+    $('cm-photos').innerHTML=l.map(function(p){return '<div class="item" data-id="'+p.id+'" style="flex-wrap:wrap"><div style="display:flex;gap:10px;align-items:center;flex:1;min-width:200px"><img src="'+pub(p.path)+'" alt="" width="56" height="56" style="object-fit:cover;border-radius:8px'+(p.hidden?';opacity:.4':'')+'"><div><b>'+esc(p.place)+'</b><br><small class="muted">'+esc(p.user_name)+' • '+esc(CATS[p.category]||'')+(p.hidden?' • مخفية':'')+(reps[p.id]?' • <span style="color:#b3342b">'+reps[p.id]+' بلاغ</span>':'')+'</small></div></div><div class="row" style="flex:0 0 auto"><button class="btn2" data-a="edit">تعديل</button><button class="btn2" data-a="hide">'+(p.hidden?'إظهار':'إخفاء')+'</button><button class="btn2 red" data-a="del">حذف</button></div></div>'}).join('')||'<p class="muted">لا توجد صور.</p>'}
+  $('cm-photos').onclick=function(e){
+    var b=e.target.closest('[data-a]');if(!b)return;var it=b.closest('.item'),p=photos.filter(function(x){return x.id===it.dataset.id})[0];if(!p)return;
+    if(b.dataset.a==='hide'){sb.from('photos').update({hidden:!p.hidden}).eq('id',p.id).then(function(r){if(r.error)say('تعذّر.',true);else{p.hidden=!p.hidden;drawPhotos()}})}
+    if(b.dataset.a==='del'){if(!confirm('حذف صورة «'+p.place+'»؟'))return;
+      sb.storage.from('photos').remove([p.path]).then(function(){return sb.from('photos').delete().eq('id',p.id)}).then(function(r){if(r.error)say('تعذّر الحذف.',true);else{photos=photos.filter(function(x){return x!==p});drawPhotos();say('تم الحذف')}})}
+    if(b.dataset.a==='edit'){
+      var f=it.querySelector('.ed');if(f){f.remove();return}
+      f=document.createElement('div');f.className='ed';f.style.cssText='flex:1 1 100%;margin-top:8px';
+      f.innerHTML='<label>المكان <input class="e-pl" value="'+esc(p.place)+'"></label><label>الوصف <input class="e-cp" value="'+esc(p.caption||'')+'"></label><label>التصنيف <select class="e-ct" style="display:block;width:100%;margin-top:4px;padding:10px;font:inherit;border-radius:10px">'+Object.keys(CATS).map(function(k){return '<option value="'+k+'"'+(k===p.category?' selected':'')+'>'+CATS[k]+'</option>'}).join('')+'</select></label><button class="btn2" data-a="save">حفظ</button>';
+      it.appendChild(f);return}
+    if(b.dataset.a==='save'){var ed=it.querySelector('.ed');
+      var v={place:ed.querySelector('.e-pl').value.trim(),caption:ed.querySelector('.e-cp').value.trim()||null,category:ed.querySelector('.e-ct').value};
+      if(!v.place){say('اكتب اسم المكان.',true);return}
+      sb.from('photos').update(v).eq('id',p.id).then(function(r){if(r.error)say('تعذّر الحفظ.',true);else{Object.assign(p,v);drawPhotos();say('تم الحفظ')}})}
+  };
+  function drawUsers(){
+    $('cm-uc').textContent='('+users.length+')';
+    $('cm-users').innerHTML=users.map(function(u){return '<div class="item" data-u="'+u.id+'"><div><b>'+esc(u.name||'—')+'</b><br><small class="muted" dir="ltr">'+esc(u.email)+'</small><br><small class="muted">سجّل '+new Date(u.created_at).toLocaleDateString('ar')+' • '+u.photos+' صورة'+(u.last_sign_in_at?' • آخر دخول '+new Date(u.last_sign_in_at).toLocaleDateString('ar'):'')+'</small></div><button class="btn2 red" data-a="udel" style="flex:0 0 auto">حذف الحساب</button></div>'}).join('')||'<p class="muted">لا يوجد مسجلون.</p>'}
+  $('cm-users').onclick=function(e){
+    var b=e.target.closest('[data-a="udel"]');if(!b)return;var id=b.closest('.item').dataset.u,u=users.filter(function(x){return x.id===id})[0];
+    if(!confirm('حذف حساب «'+(u.name||u.email)+'» وكل صوره نهائيًا؟'))return;
+    sb.storage.from('photos').list(id,{limit:1000}).then(function(l){var ps=(l.data||[]).map(function(f){return id+'/'+f.name});return ps.length?sb.storage.from('photos').remove(ps):null})
+    .then(function(){return sb.rpc('admin_delete_user',{uid:id})}).then(function(r){if(r.error)say('تعذّر حذف الحساب.',true);else{say('تم حذف الحساب');reload()}})};
+  document.addEventListener('adm-login',init);
+})();
+</script>
+</div>
+
+<script src="js/data.js?v=105"></script>
 <script>
 (function(){
   var API='https://api.github.com', PATH='data/programs.json';
@@ -330,7 +411,7 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
     say('جاري التحميل...');
     load().then(function(){lsSet('ghTok',tok);lsSet('ghRepo',repo);$('tok').value='';say('تم الدخول');show()}).catch(function(e){say(e.message,true)});
   };
-  $('out').onclick=function(){lsSet('ghTok','');tok='';list=[];$('setup').hidden=false;$('tabs').hidden=true;$('list-box').hidden=true;$('form').hidden=true;$('tab-dest').hidden=true;$('tab-ed').hidden=true;$('tab-prog').hidden=false;say('تم تسجيل الخروج')};
+  $('out').onclick=function(){lsSet('ghTok','');tok='';list=[];$('setup').hidden=false;$('tabs').hidden=true;$('list-box').hidden=true;$('form').hidden=true;$('tab-dest').hidden=true;$('tab-ed').hidden=true;$('tab-cm').hidden=true;$('tab-prog').hidden=false;say('تم تسجيل الخروج')};
   $('add-day').onclick=function(){dayRow('اليوم '+($('days').children.length+1),'')};
   $('reset').onclick=resetForm;
   $('form').onsubmit=function(e){
@@ -343,7 +424,7 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
   };
   $('out2').onclick=function(){$('out').click()};
   window.ADM={api:API,hdr:hdr,repo:function(){return repo},say:say,b64e:b64e,b64d:b64d};
-  [].forEach.call(document.querySelectorAll('#tabs [data-tab]'),function(b){b.onclick=function(){var t=b.dataset.tab;$('tab-prog').hidden=t!=='prog';$('tab-dest').hidden=t!=='dest';$('tab-ed').hidden=t!=='ed';[].forEach.call(document.querySelectorAll('#tabs [data-tab]'),function(x){x.style.fontWeight=x===b?'700':'400'})}});
+  [].forEach.call(document.querySelectorAll('#tabs [data-tab]'),function(b){b.onclick=function(){var t=b.dataset.tab;[].forEach.call(document.querySelectorAll('#tabs [data-tab]'),function(x){var e=$('tab-'+x.dataset.tab);if(e)e.hidden=x.dataset.tab!==t;x.style.fontWeight=x===b?'700':'400'})}});
   tok=lsGet('ghTok');repo=lsGet('ghRepo')||'SKjgoo/OMAN.';$('repo').value=repo;
   if(tok){load().then(show).catch(function(e){say(e.message,true)})}
 })();
