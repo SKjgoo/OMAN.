@@ -81,6 +81,12 @@ document.addEventListener('DOMContentLoaded', () => {
           </a>
         </div>` : ''}
 
+        ${d.activities ? `
+        <div class="panel">
+          <h2>الأنشطة</h2>
+          <div class="act-grid">${d.activities.map(a => `<figure class="act"><img src="${a.img}" alt="${a.name}" loading="lazy"><figcaption><b>${a.name}</b><span>${a.text}</span></figcaption></figure>`).join('')}</div>
+        </div>` : ''}
+
         <div class="panel">
           <h2>نصائح قبل الزيارة</h2>
           <ul class="check-list tips-list">${d.tips.map(t => `<li>${t}</li>`).join('')}</ul>
