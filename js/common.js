@@ -9,6 +9,7 @@ const NAV = [
   { href: 'destinations.html', label: 'الوجهات',         key: 'dest',    icon: '' },
   { href: 'map.html',          label: 'الخريطة',         key: 'map',     icon: '' },
   { href: 'community.html',    label: 'صور المجتمع',     key: 'community', icon: '' },
+  { href: 'account.html',      label: 'حسابي',           key: 'account', icon: '' },
   { href: 'trip.html',         label: 'الرحلة',          key: 'trip',    icon: '' },
   { href: 'crafts.html',       label: 'الحرف والأسواق',  key: 'crafts',  icon: '' },
   { href: 'adventure.html',    label: 'المغامرة',        key: 'adv',     icon: '' },
@@ -106,9 +107,9 @@ if (onProxy()) {
     a.href = u.href;
   }, true);
 }
-(function(){var s=document.createElement('script');s.src='js/emergency.js?v=106';s.defer=true;document.head.appendChild(s);})();
+(function(){var s=document.createElement('script');s.src='js/emergency.js?v=107';s.defer=true;document.head.appendChild(s);})();
 if (isPack(getLang()) && !onProxy()) {
-  document.write('<script src="js/i18n-' + getLang() + '.js?v=106"><\/script><script src="js/i18n.js?v=106"><\/script>');
+  document.write('<script src="js/i18n-' + getLang() + '.js?v=107"><\/script><script src="js/i18n.js?v=107"><\/script>');
 }
 if (getLang() !== 'ar') {
   document.documentElement.lang = getLang();
@@ -280,7 +281,8 @@ function buildChrome() {
       ['index.html', 'home', 'الرئيسية', S('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>')],
       ['destinations.html', 'dest', 'الوجهات', S('<path d="M12 21s-7-6.200-7-11.500a7 7 0 0114 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>')],
       ['map.html', 'map', 'الخريطة', S('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>')],
-      ['programs.html', 'programs', 'رحلاتي', S('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>')]
+      ['programs.html', 'programs', 'رحلاتي', S('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>')],
+      ['account.html', 'account', 'حسابي', S('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.500-6 8-6s7 2 8 6"/>')]
     ];
     const nav = document.createElement('nav');
     nav.className = 'bnav';

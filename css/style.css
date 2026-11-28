@@ -1097,3 +1097,17 @@ body[data-page="sos"] .hero h1,body[data-page="sos"] .hero p{text-shadow:0 2px 1
 .cm-v img{width:100%;max-height:62vh;object-fit:contain;background:#000}
 .cm-v-info{padding:16px 18px 18px;display:grid;gap:8px}
 .cm-v-info h3{margin:0}.cm-v-info p{margin:0}
+
+/* ===== حسابي ===== */
+.ac-main{width:min(760px,100% - 24px);margin:0 auto;padding:0 0 40px}
+.ac-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+.ac-head{display:flex;align-items:center;gap:14px}
+.ac-av{width:58px;height:58px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:1.6rem;font-weight:700;flex:none}
+.ac-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.ac-stats div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.ac-stats b{font-size:1.4rem;color:var(--brand)}.ac-stats span{font-size:.85rem;color:var(--muted)}
+.ac-actions{margin-bottom:6px}.ac-actions .btn{text-align:center}
+.ac-h{font-size:1.2rem;margin:20px 0 10px}
+.ac-danger{margin-top:28px;border:1px solid #e8b9b4;border-radius:16px;padding:16px;display:grid;gap:8px}
+.ac-danger p{margin:0}
+#st-since{font-size:1.05rem!important;line-height:1.5}
