@@ -159,6 +159,10 @@ const GALLERY = {
     {
       "src": "images/gallery/wadi-shab/1.jpg",
       "cap": "ممر وادي شاب وبركته الخضراء"
+    },
+    {
+      "src": "images/gallery/wadi-shab/2.jpg",
+      "cap": "صخور بيضاء وبركة فيروزية في وادي شاب"
     }
   ],
   "wadi-bani-khalid": [
