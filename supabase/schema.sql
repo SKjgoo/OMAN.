@@ -33,3 +33,10 @@ insert into storage.buckets (id, name, public) values ('photos', 'photos', true)
 create policy "storage read" on storage.objects for select using (bucket_id = 'photos');
 create policy "storage upload" on storage.objects for insert to authenticated with check (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "storage delete" on storage.objects for delete to authenticated using (bucket_id = 'photos' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
+
+-- حذف الحساب (يحذف المستخدم وصوره وإعجاباته تلقائيًا)
+create or replace function public.delete_my_account() returns void
+language plpgsql security definer set search_path = public, auth as $$
+begin delete from auth.users where id = auth.uid(); end $$;
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;

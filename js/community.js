@@ -28,9 +28,21 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ---------- الحساب ---------- */
   function renderUser() {
     $('cm-user').innerHTML = me
-      ? `<span>أهلًا ${esc(nameOf(me))}${isAdmin() ? ' (مشرف)' : ''}</span> <button type="button" class="cm-link" id="cm-out">خروج</button>`
+      ? `<span>أهلًا ${esc(nameOf(me))}${isAdmin() ? ' (مشرف)' : ''}</span> <button type="button" class="cm-link" id="cm-out">تسجيل الخروج</button> • <button type="button" class="cm-link" id="cm-del">حذف حسابي</button>`
       : `<button type="button" class="cm-link" id="cm-in">تسجيل الدخول</button>`;
     const o = $('cm-out'); if (o) o.onclick = async () => { await sb.auth.signOut(); };
+    const dl = $('cm-del'); if (dl) dl.onclick = async () => {
+      if (!confirm('سيتم حذف حسابك وكل صورك نهائيًا. متأكد؟')) return;
+      dl.disabled = true; dl.textContent = 'جارٍ الحذف…';
+      try {
+        const l = await sb.storage.from('photos').list(me.id, { limit: 1000 });
+        const paths = (l.data || []).map(f => `${me.id}/${f.name}`);
+        if (paths.length) await sb.storage.from('photos').remove(paths);
+        const r = await sb.rpc('delete_my_account');
+        if (r.error) throw r.error;
+        await sb.auth.signOut(); alert('تم حذف حسابك.');
+      } catch (e) { alert('تعذّر حذف الحساب. حاول مرة ثانية.'); dl.disabled = false; dl.textContent = 'حذف حسابي'; }
+    };
     const i = $('cm-in'); if (i) i.onclick = () => authDlg();
   }
   function authDlg(then) {

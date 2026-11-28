@@ -106,9 +106,9 @@ if (onProxy()) {
     a.href = u.href;
   }, true);
 }
-(function(){var s=document.createElement('script');s.src='js/emergency.js?v=103';s.defer=true;document.head.appendChild(s);})();
+(function(){var s=document.createElement('script');s.src='js/emergency.js?v=104';s.defer=true;document.head.appendChild(s);})();
 if (isPack(getLang()) && !onProxy()) {
-  document.write('<script src="js/i18n-' + getLang() + '.js?v=103"><\/script><script src="js/i18n.js?v=103"><\/script>');
+  document.write('<script src="js/i18n-' + getLang() + '.js?v=104"><\/script><script src="js/i18n.js?v=104"><\/script>');
 }
 if (getLang() !== 'ar') {
   document.documentElement.lang = getLang();
