@@ -22,6 +22,26 @@ const NAV = [
   { href: 'sos.html',          label: 'موقعي والطوارئ',  key: 'sos',     icon: '' }
 ];
 
+
+/* ترتيب القائمة الجانبية في مجموعات */
+const RAIL_GROUPS = [
+  [null, ['home']],
+  ['اكتشف عُمان', ['history', 'dest', 'map']],
+  ['تجارب ومغامرات', ['community', 'adv', 'eco', 'crafts']],
+  ['خطط رحلتك', ['plan', 'programs', 'vr']],
+  ['خدماتك', ['safety', '#fx', 'support']],
+  ['-', ['account']],
+  [null, ['sos']]
+];
+const RAIL_LABELS = { dest: 'الوجهات السياحية', map: 'الخريطة التفاعلية', plan: 'مخطط الرحلات', adv: 'المغامرات', sos: 'الطوارئ SOS' };
+function railHTML(page) {
+  const link = (n) => `<a href="${n.href}"${n.ext ? ' target="_blank" rel="noopener"' : ''} class="rail-link${n.key === 'sos' ? ' rail-sos' : ''} ${n.key === page ? 'active' : ''}" ${n.key === page ? 'aria-current="page"' : ''}><span class="ri">${n.icon}</span><span>${RAIL_LABELS[n.key] || n.label}</span></a>`;
+  return RAIL_GROUPS.map(([h, keys]) =>
+    (h === '-' ? '<div class="rail-sep"></div>' : h ? `<div class="rail-h">${h}</div>` : '') +
+    keys.map(k => k === '#fx' ? '<span id="fx-slot"></span>' : link(NAV.find(n => n.key === k))).join('')
+  ).join('');
+}
+
 /* ---------- الترجمة إلى عدة لغات (Google Translate عبر translate.goog، تحتاج إنترنت) ---------- */
 /* [رمز قوقل، الاسم بلغته، رمز النطق للمرشد الصوتي] */
 const LANGS = [
@@ -107,9 +127,9 @@ if (onProxy()) {
     a.href = u.href;
   }, true);
 }
-(function(){var s=document.createElement('script');s.src='js/emergency.js?v=108';s.defer=true;document.head.appendChild(s);})();
+(function(){var s=document.createElement('script');s.src='js/emergency.js?v=109';s.defer=true;document.head.appendChild(s);})();
 if (isPack(getLang()) && !onProxy()) {
-  document.write('<script src="js/i18n-' + getLang() + '.js?v=108"><\/script><script src="js/i18n.js?v=108"><\/script>');
+  document.write('<script src="js/i18n-' + getLang() + '.js?v=109"><\/script><script src="js/i18n.js?v=109"><\/script>');
 }
 if (getLang() !== 'ar') {
   document.documentElement.lang = getLang();
@@ -243,9 +263,7 @@ function buildChrome() {
     <div class="rail-backdrop"></div>
     <aside class="rail" id="rail" aria-label="القائمة الرئيسية">
       ${brand}
-      <nav class="rail-nav">
-        ${NAV.map(n => `<a href="${n.href}"${n.ext ? ' target="_blank" rel="noopener"' : ''} class="rail-link ${n.key === page ? 'active' : ''}" ${n.key === page ? 'aria-current="page"' : ''}><span class="ri">${n.icon}</span><span>${n.label}</span></a>`).join('')}
-      </nav>
+      <nav class="rail-nav">${railHTML(page)}</nav>
       <div class="rail-spacer"></div>
       <div class="rail-sep"></div>
       <div class="theme-switch" role="group" aria-label="مظهر الموقع">
