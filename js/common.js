@@ -127,9 +127,9 @@ if (onProxy()) {
     a.href = u.href;
   }, true);
 }
-(function(){var s=document.createElement('script');s.src='js/emergency.js?v=114';s.defer=true;document.head.appendChild(s);})();
+(function(){var s=document.createElement('script');s.src='js/emergency.js?v=115';s.defer=true;document.head.appendChild(s);})();
 if (isPack(getLang()) && !onProxy()) {
-  document.write('<script src="js/i18n-' + getLang() + '.js?v=114"><\/script><script src="js/i18n.js?v=114"><\/script>');
+  document.write('<script src="js/i18n-' + getLang() + '.js?v=115"><\/script><script src="js/i18n.js?v=115"><\/script>');
 }
 if (getLang() !== 'ar') {
   document.documentElement.lang = getLang();
