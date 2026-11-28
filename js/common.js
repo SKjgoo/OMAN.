@@ -107,9 +107,9 @@ if (onProxy()) {
     a.href = u.href;
   }, true);
 }
-(function(){var s=document.createElement('script');s.src='js/emergency.js?v=107';s.defer=true;document.head.appendChild(s);})();
+(function(){var s=document.createElement('script');s.src='js/emergency.js?v=108';s.defer=true;document.head.appendChild(s);})();
 if (isPack(getLang()) && !onProxy()) {
-  document.write('<script src="js/i18n-' + getLang() + '.js?v=107"><\/script><script src="js/i18n.js?v=107"><\/script>');
+  document.write('<script src="js/i18n-' + getLang() + '.js?v=108"><\/script><script src="js/i18n.js?v=108"><\/script>');
 }
 if (getLang() !== 'ar') {
   document.documentElement.lang = getLang();
@@ -232,7 +232,7 @@ function buildChrome() {
   if (header) {
     const brand = `
       <a class="brand" href="index.html" aria-label="اكتشف عُمان">
-        <span class="brand-mark">${BRAND_SVG}</span>
+        <span class="brand-mark"><img src="images/logo-mark.png" alt="" width="42" height="42"></span>
         <span>اكتشف <b>عُمان</b></span>
       </a>`;
     header.innerHTML = `
