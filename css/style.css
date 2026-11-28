@@ -1124,3 +1124,20 @@ body[data-page="sos"] .hero h1,body[data-page="sos"] .hero p{text-shadow:0 2px 1
 .act{margin:0}.act img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;display:block}
 .act figcaption{padding:8px 2px}.act b{display:block;font-size:1rem}.act span{display:block;color:var(--muted,#6b7587);font-size:.88rem;margin-top:2px}
 @media (min-width:700px){.act-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* ---------- ضبط أحجام الجوال ---------- */
+@media (max-width:600px){
+  body{font-size:16px;line-height:1.75}
+  .page-hero{padding:22px 0 50px}
+  .page-hero h1{font-size:1.6rem;margin-bottom:.25em}
+  .page-hero p.lead,.page-hero p{font-size:.95rem}
+  .hero::after{height:34px}
+  .section{padding:26px 0}
+  .container{padding-inline:16px}
+  .sos-fab{width:46px;height:46px;border-width:2px}
+  .sos-fab-t{font-size:.85rem}.sos-fab-s{font-size:.5rem}
+  body.has-bnav .sos-fab{bottom:calc(134px + env(safe-area-inset-bottom));inset-inline-end:12px}
+  body.has-bnav .support-fab,body.has-bnav .ask-fab{width:46px;height:46px;bottom:calc(82px + env(safe-area-inset-bottom));inset-inline-end:12px}
+  .ask-fab svg{width:24px;height:24px}
+  .panel{padding:16px}
+}
