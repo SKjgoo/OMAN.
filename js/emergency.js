@@ -298,7 +298,7 @@
     if (document.getElementById('sos-fab')) return;
     const f = document.createElement('button');
     f.type = 'button'; f.id = 'sos-fab'; f.className = 'sos-fab'; f.setAttribute('aria-label', T('طوارئ', 'Emergency'));
-    f.innerHTML = `<span class="sos-fab-t">SOS</span><span class="sos-fab-s">${T('طوارئ', 'Emergency')}</span>`;
+    f.innerHTML = `<span class="sos-fab-t">SOS</span>`;
     f.addEventListener('click', open);
     document.body.appendChild(f);
     document.querySelectorAll('[data-sos-open]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); open(); }));
