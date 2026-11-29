@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="panel" id="gallery-panel">
           <h2>صور من الزوار</h2>
           ${(typeof GALLERY !== 'undefined' && GALLERY[d.id] && GALLERY[d.id].length)
-            ? `<div class="gal">${GALLERY[d.id].map((g, i) => `<button type="button" class="gal-i" data-i="${i}" aria-label="تكبير الصورة ${i + 1}"><img src="${g.src}" alt="${g.cap || d.name}" loading="lazy"></button>`).join('')}</div>`
+            ? `<div class="gal">${GALLERY[d.id].slice(0, 4).map((g, i) => `<button type="button" class="gal-i" data-i="${i}" aria-label="تكبير الصورة ${i + 1}"><img src="${g.src}" alt="${g.cap || d.name}" loading="lazy"></button>`).join('')}</div>${GALLERY[d.id].length > 4 ? `<p><a class="btn small ghost" href="community.html">عرض المزيد من الصور (${GALLERY[d.id].length - 4}+)</a></p>` : ''}`
             : `<p class="muted">لا توجد صور لهذه الوجهة بعد.</p>`}
           <p><a class="btn small" target="_blank" rel="noopener" href="https://wa.me/96894969193?text=${encodeURIComponent('صور من ' + d.name + ' (' + d.id + ')')}">شارك صورك لهذه الوجهة عبر واتساب</a></p>
         </div>
