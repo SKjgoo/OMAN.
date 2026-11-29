@@ -1151,3 +1151,6 @@ body[data-page="sos"] .hero h1,body[data-page="sos"] .hero p{text-shadow:0 2px 1
 .cp-by{font-size:.85rem;margin:10px 0 0}.cp-act{margin-top:6px}
 .cp-day{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:8px 0}
 .cp-day input,.cp-day textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:var(--surface);color:var(--text)}
+
+.g-or{text-align:center;color:var(--muted,#7b8597);margin:6px 0;font-size:.9rem}
+.g-btn{width:100%}

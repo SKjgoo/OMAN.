@@ -34,10 +34,15 @@ document.addEventListener('DOMContentLoaded', () => {
         <label>كلمة المرور<input id="au-p" type="password" dir="ltr" minlength="6" autocomplete="${mode === 'in' ? 'current-password' : 'new-password'}" required></label>
         <p class="up-msg" id="au-m" aria-live="polite"></p>
         <button class="btn" type="submit">${mode === 'in' ? 'دخول' : 'إنشاء الحساب'}</button>
+        ${window.GOOGLE_LOGIN ? '<div class="g-or">أو</div><button class="btn light g-btn" type="button" id="au-g">الدخول بحساب قوقل</button>' : ''}
         ${mode === 'in' ? '<button class="cm-link" type="button" id="au-fg" style="color:var(--brand)">نسيت كلمة المرور؟</button>' : ''}
         <button class="cm-link" type="button" id="au-s" style="color:var(--brand)">${mode === 'in' ? 'ما عندك حساب؟ سجّل الآن' : 'عندك حساب؟ سجّل الدخول'}</button>
       </form>`;
 
+      const gb = g.querySelector('#au-g'); if (gb) gb.onclick = async () => {
+        const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname + location.search } });
+        if (error) { g.querySelector('#au-m').textContent = 'تعذّر الدخول بقوقل.'; }
+      };
       const fg = g.querySelector('#au-fg'); if (fg) fg.onclick = async () => {
         const em = g.querySelector('#au-e').value.trim(), mm = g.querySelector('#au-m');
         if (!em) { mm.textContent = 'اكتب إيميلك أولًا ثم اضغط «نسيت كلمة المرور».'; return; }
