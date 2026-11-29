@@ -190,7 +190,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const r = await sb.from('photos').insert({ user_name: nameOf(me), place: d.querySelector('#ad-place').value.trim(), caption: d.querySelector('#ad-cap').value.trim() || null, category: d.querySelector('#ad-cat').value, path });
         if (r.error) { await sb.storage.from('photos').remove([path]); throw r.error; }
         d.close(); load();
-      } catch (er) { console.error(er); msg('تعذّر النشر: ' + ((er && (er.message || er.error_description)) || 'خطأ غير معروف')); go.disabled = false; }
+      } catch (er) { console.error(er); msg(/daily_limit/.test((er && er.message) || '') ? 'وصلت الحد اليومي (10 صور). حاول بكرة.' : 'تعذّر النشر: ' + ((er && (er.message || er.error_description)) || 'خطأ غير معروف')); go.disabled = false; }
     };
     open(d);
   }

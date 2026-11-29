@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const ds = [...days.children].map(r => ({ d: r.querySelector('.cp-d').value.trim(), t: r.querySelector('.cp-x').value.trim() })).filter(d => d.t);
       if (!ds.length) { m.textContent = 'اكتب يوم واحد على الأقل.'; if (btn) btn.disabled = false; return; }
       const { error } = await sb.from('programs').insert({ user_name: nameOf(me), title: dlg.querySelector('#cp-t').value.trim(), note: dlg.querySelector('#cp-n').value.trim() || null, women: dlg.querySelector('#cp-w').checked, days: ds });
-      if (error) { m.textContent = 'تعذّر النشر. تأكد من تعبئة الحقول وحاول مرة ثانية.'; if (btn) btn.disabled = false; return; }
+      if (error) { m.textContent = /daily_limit/.test(error.message || '') ? 'وصلت الحد اليومي (3 برامج). حاول بكرة.' : 'تعذّر النشر. تأكد من تعبئة الحقول وحاول مرة ثانية.'; if (btn) btn.disabled = false; return; }
       dlg.close(); load();
     };
     dlg.showModal();
