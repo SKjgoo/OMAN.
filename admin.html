@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="لوحة التحكم">
 <meta name="theme-color" content="#f6f1e6">
 <title>لوحة التحكم | اكتشف عُمان</title>
-<link rel="stylesheet" href="css/style.css?v=116">
+<link rel="stylesheet" href="css/style.css?v=117">
 <style>
 body{padding:16px;max-width:760px;margin:0 auto}h1{font-size:1.4rem}.box{background:var(--card,#fff);border:1px solid var(--line,#d9cfb8);border-radius:14px;padding:14px;margin:14px 0}
 label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;border:1px solid var(--line,#d9cfb8);border-radius:10px;background:#fff;color:#1c2b2f}
@@ -278,7 +278,8 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
   <p class="muted" style="font-size:.85rem">بنفس إيميل وكلمة مرور حسابك في صفحة «صور المجتمع» (Osidy2010@gmail.com).</p>
   <label>الإيميل <input id="cm-e" type="email" dir="ltr" autocomplete="email"></label>
   <label>كلمة المرور <input id="cm-p" type="password" dir="ltr" autocomplete="current-password"></label>
-  <div class="row"><button class="btn2" id="cm-go" type="button">دخول</button></div>
+  <div class="row"><button class="btn2" id="cm-go" type="button" style="background:#3a75d0;color:#fff;font-weight:700">دخول</button></div>
+  <p id="cm-st" style="margin:10px 0 0;font-weight:700"></p>
 </div>
 <div id="cm-body" hidden>
   <div class="box"><div class="row" style="align-items:center"><b style="flex:3" id="cm-who"></b><button class="btn2" id="cm-reload" type="button">تحديث</button><button class="btn2 red" id="cm-out" type="button">خروج</button></div></div>
@@ -305,8 +306,12 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
     if(s&&!ok){say('هذا الحساب ليس حساب المشرف.',true);sb.auth.signOut();return}
     if(ok){$('cm-who').textContent='مشرف: '+s.user.email;reload()}
   }
-  $('cm-go').onclick=function(){init();say('لحظة...');
-    sb.auth.signInWithPassword({email:$('cm-e').value.trim(),password:$('cm-p').value}).then(function(r){if(r.error)say('الإيميل أو كلمة المرور غير صحيحة.',true)})};
+  function st(t,e){var x=$('cm-st');x.textContent=t;x.style.color=e?'#b3261e':'#14532d';say(t,e)}
+  function go(){init();if(!sb){st('تعذّر تحميل مكتبة الدخول، تأكد من الإنترنت وحدّث الصفحة.',true);return}
+    var em=$('cm-e').value.trim(),pw=$('cm-p').value;if(!em||!pw){st('اكتب الإيميل وكلمة المرور.',true);return}
+    st('جاري الدخول...');
+    sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){if(r.error)st('فشل الدخول: '+(r.error.message==='Invalid login credentials'?'الإيميل أو كلمة المرور غير صحيحة.':r.error.message),true);else st('تم الدخول، جاري تحميل البيانات...')}).catch(function(e){st('خطأ: '+e.message,true)})}
+  $('cm-go').onclick=go;$('cm-p').onkeydown=function(e){if(e.key==='Enter')go()};
   $('cm-out').onclick=function(){sb.auth.signOut()};
   $('cm-reload').onclick=reload;$('cm-q').oninput=drawPhotos;
   function reload(){
@@ -315,16 +320,16 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
       sb.from('reports').select('photo_id'),
       sb.rpc('admin_users')
     ]).then(function(a){
-      if(a[0].error){say('تعذّر تحميل الصور.',true);return}
+      if(a[0].error){say('تعذّر تحميل الصور: '+a[0].error.message,true);return}
       photos=a[0].data||[];reps={};(a[1].data||[]).forEach(function(r){reps[r.photo_id]=(reps[r.photo_id]||0)+1});
-      if(a[2].error){users=[];$('cm-users').innerHTML='<p class="muted">قائمة المسجلين تحتاج كود SQL (انظر التعليمات).</p>'}else{users=a[2].data||[];drawUsers()}
+      if(a[2].error){users=[];$('cm-users').innerHTML='<p class="muted">تعذّر تحميل المسجلين: '+esc(a[2].error.message)+'</p>'}else{users=a[2].data||[];drawUsers()}
       drawPhotos();
     })}
   function drawPhotos(){
     var q=$('cm-q').value.trim().toLowerCase();
     var l=photos.filter(function(p){return !q||(p.place+' '+p.user_name+' '+(p.caption||'')).toLowerCase().indexOf(q)>-1});
     l.sort(function(a,b){return (reps[b.id]||0)-(reps[a.id]||0)});
-    $('cm-pc').textContent='('+photos.length+')';
+    $('cm-pc').textContent='('+photos.length+')';if(!l.length){$('cm-photos').innerHTML='<p class="muted">'+(photos.length?'ما فيه نتائج للبحث.':'ما فيه صور منشورة لحد الحين — لما ينشر أحد صورة بتظهر هنا وتقدر تعدّلها أو تحذفها.')+'</p>';return}
     $('cm-photos').innerHTML=l.map(function(p){return '<div class="item" data-id="'+p.id+'" style="flex-wrap:wrap"><div style="display:flex;gap:10px;align-items:center;flex:1;min-width:200px"><img src="'+pub(p.path)+'" alt="" width="56" height="56" style="object-fit:cover;border-radius:8px'+(p.hidden?';opacity:.4':'')+'"><div><b>'+esc(p.place)+'</b><br><small class="muted">'+esc(p.user_name)+' • '+esc(CATS[p.category]||'')+(p.hidden?' • مخفية':'')+(reps[p.id]?' • <span style="color:#b3342b">'+reps[p.id]+' بلاغ</span>':'')+'</small></div></div><div class="row" style="flex:0 0 auto"><button class="btn2" data-a="edit">تعديل</button><button class="btn2" data-a="hide">'+(p.hidden?'إظهار':'إخفاء')+'</button><button class="btn2 red" data-a="del">حذف</button></div></div>'}).join('')||'<p class="muted">لا توجد صور.</p>'}
   $('cm-photos').onclick=function(e){
     var b=e.target.closest('[data-a]');if(!b)return;var it=b.closest('.item'),p=photos.filter(function(x){return x.id===it.dataset.id})[0];if(!p)return;
@@ -354,7 +359,7 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
 </script>
 </div>
 
-<script src="js/data.js?v=116"></script>
+<script src="js/data.js?v=117"></script>
 <script>
 (function(){
   var API='https://api.github.com', PATH='data/programs.json';
