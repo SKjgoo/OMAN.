@@ -1154,3 +1154,20 @@ body[data-page="sos"] .hero h1,body[data-page="sos"] .hero p{text-shadow:0 2px 1
 
 .g-or{text-align:center;color:var(--muted,#7b8597);margin:6px 0;font-size:.9rem}
 .g-btn{width:100%}
+
+/* ---------- صفحة المساعد بنفس تصميم الموقع ---------- */
+body[data-page="chat"] .section{padding:6px 0 26px}
+body[data-page="chat"] .chat-shell{border-radius:22px;border:1px solid var(--line);background:var(--surface);box-shadow:0 6px 24px rgba(33,42,58,.07);height:min(70vh,680px)}
+body[data-page="chat"] .chat-top{background:var(--surface);padding:14px 18px}
+body[data-page="chat"] .chat-top strong{font-size:1.02rem}
+body[data-page="chat"] .chat-clear{border-color:var(--line);color:var(--brand);font-weight:600}
+body[data-page="chat"] .msg .avatar{background:var(--brand)}
+body[data-page="chat"] .msg.user .bub{background:var(--brand);color:#fff}
+body[data-page="chat"] .msg.bot .bub{background:var(--surface-2);border-radius:18px;border-start-start-radius:6px}
+body[data-page="chat"] .chat-links a{border-color:var(--brand);color:var(--brand)}
+body[data-page="chat"] .chat-links a:hover,body[data-page="chat"] .chat-chips button:hover{background:var(--brand);color:#fff}
+body[data-page="chat"] .chat-chips button{background:var(--surface);border-color:var(--line);font-weight:600}
+body[data-page="chat"] .chat-form{background:var(--surface);padding:12px}
+body[data-page="chat"] .chat-form textarea{border-radius:16px;background:var(--bg)}
+body[data-page="chat"] .chat-form button{background:var(--brand);border-radius:16px;font-weight:700}
+@media (max-width:760px){body[data-page="chat"] .chat-shell{height:calc(100dvh - 250px);min-height:420px}}
