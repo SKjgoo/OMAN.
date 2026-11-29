@@ -92,7 +92,7 @@
     document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-fx-open]'); if (b) { e.preventDefault(); open(); } });
     var rail = document.querySelector('#site-header .rail-spacer'); if (!rail) return;
     var a = document.createElement('button'); a.type = 'button'; a.className = 'rail-link fx-link notranslate'; a.setAttribute('translate', 'no');
-    a.innerHTML = '<span aria-hidden="true">💱</span> ' + L[0]; a.setAttribute('data-fx-open', '');
+    a.innerHTML = L[0]; a.setAttribute('data-fx-open', '');
     var slot = document.getElementById('fx-slot'); if (slot) slot.parentNode.insertBefore(a, slot); else rail.parentNode.insertBefore(a, rail);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mount, 0); }); else setTimeout(mount, 0);
