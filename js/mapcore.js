@@ -7,9 +7,8 @@ const OMAN_BOUNDS = [[16.3, 51.8], [26.6, 60.0]];
 /* مزوّدو الخرائط: إن فشل الأول (حجب أو شبكة) ننتقل تلقائياً للتالي */
 const TILE_SOURCES = [
   { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', opt: { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">مساهمو OpenStreetMap</a>' } },
-  { url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', opt: { maxZoom: 19, subdomains: 'abcd', attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>' } },
-  { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', opt: { maxZoom: 18, attribution: 'Tiles © Esri' } }
-];
+  { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', opt: { maxZoom: 18, attribution: 'Tiles © Esri' } },
+  { url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', opt: { maxZoom: 17, subdomains: 'abc', attribution: '© OpenStreetMap, SRTM | © OpenTopoMap' } }
 
 function baseMap(elId, opts) {
   const map = L.map(elId, Object.assign({ scrollWheelZoom: false, zoomControl: true }, opts || {}));
