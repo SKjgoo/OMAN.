@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const nameOf = (u) => (u.user_metadata && u.user_metadata.name) || (u.email || '').split('@')[0] || 'زائر';
   const errAr = (e) => {
     const m = (e && e.message || '').toLowerCase();
-    if (m.includes('not confirmed')) return 'أكّد إيميلك أولًا من الرسالة اللي وصلتك (شوف السبام).';
+    if (m.includes('not confirmed')) return 'أكّد إيميلك أولًا من الرسالة اللي وصلتك';
     if (m.includes('invalid login')) return 'الإيميل أو كلمة المرور غير صحيحة.';
     if (m.includes('already')) return 'هذا الإيميل مسجّل. سجّل الدخول.';
     if (m.includes('password')) return 'كلمة المرور قصيرة (6 أحرف على الأقل).';
@@ -34,8 +34,17 @@ document.addEventListener('DOMContentLoaded', () => {
         <label>كلمة المرور<input id="au-p" type="password" dir="ltr" minlength="6" autocomplete="${mode === 'in' ? 'current-password' : 'new-password'}" required></label>
         <p class="up-msg" id="au-m" aria-live="polite"></p>
         <button class="btn" type="submit">${mode === 'in' ? 'دخول' : 'إنشاء الحساب'}</button>
+        ${mode === 'in' ? '<button class="cm-link" type="button" id="au-fg" style="color:var(--brand)">نسيت كلمة المرور؟</button>' : ''}
         <button class="cm-link" type="button" id="au-s" style="color:var(--brand)">${mode === 'in' ? 'ما عندك حساب؟ سجّل الآن' : 'عندك حساب؟ سجّل الدخول'}</button>
       </form>`;
+
+      const fg = g.querySelector('#au-fg'); if (fg) fg.onclick = async () => {
+        const em = g.querySelector('#au-e').value.trim(), mm = g.querySelector('#au-m');
+        if (!em) { mm.textContent = 'اكتب إيميلك أولًا ثم اضغط «نسيت كلمة المرور».'; return; }
+        mm.textContent = 'لحظة…';
+        const { error } = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + '/account.html' });
+        mm.textContent = error ? errAr(error) : 'أرسلنا رابط استعادة كلمة المرور إلى إيميلك.';
+      };
       g.querySelector('#au-s').onclick = () => { mode = mode === 'in' ? 'up' : 'in'; draw(); };
       g.querySelector('#au-f').onsubmit = async (e) => {
         e.preventDefault();
@@ -45,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
           ? await sb.auth.signInWithPassword({ email, password })
           : await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + "/account.html", data: { name: g.querySelector('#au-n').value.trim() } } });
         if (r.error) { m.textContent = errAr(r.error); return; }
-        if (!r.data.session) { m.textContent = 'أرسلنا رابط تأكيد إلى إيميلك. افتحه ثم سجّل الدخول هنا (شوف السبام إذا ما وصلك).'; mode = 'in'; }
+        if (!r.data.session) { m.textContent = 'أرسلنا رابط تأكيد إلى إيميلك. افتحه ثم سجّل الدخول هنا.'; mode = 'in'; }
       };
     };
     draw();
@@ -94,7 +103,24 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const NEXT = (new URLSearchParams(location.search).get('next') || '').match(/^[a-z-]+\.html$/) ? new URLSearchParams(location.search).get('next') : '';
-  const apply = (s) => { me = s ? s.user : null; if (me && NEXT) { location.replace(NEXT); return; } me ? user() : guest(); };
-  sb.auth.onAuthStateChange((_e, s) => apply(s));
+  let recovering = /type=recovery/.test(location.hash);
+  function resetForm() {
+    $('ac-msg').textContent = ''; $('ac-user').hidden = true; const g = $('ac-guest'); g.hidden = false;
+    g.innerHTML = `<form class="up-form" id="rs-f">
+      <h3>كلمة مرور جديدة</h3>
+      <p class="muted">اكتب كلمة المرور الجديدة لحسابك.</p>
+      <label>كلمة المرور الجديدة<input id="rs-p" type="password" dir="ltr" minlength="6" autocomplete="new-password" required></label>
+      <p class="up-msg" id="rs-m" aria-live="polite"></p>
+      <button class="btn" type="submit">حفظ</button>
+    </form>`;
+    g.querySelector('#rs-f').onsubmit = async (e) => {
+      e.preventDefault(); const m = g.querySelector('#rs-m'); m.textContent = 'لحظة…';
+      const { error } = await sb.auth.updateUser({ password: g.querySelector('#rs-p').value });
+      if (error) { m.textContent = errAr(error); return; }
+      recovering = false; history.replaceState(null, '', location.pathname); alert('تم تغيير كلمة المرور.'); me ? user() : guest();
+    };
+  }
+  const apply = (s) => { me = s ? s.user : null; if (me && recovering) { resetForm(); return; } if (me && NEXT) { location.replace(NEXT); return; } me ? user() : guest(); };
+  sb.auth.onAuthStateChange((ev, s) => { if (ev === 'PASSWORD_RECOVERY') recovering = true; apply(s); });
   sb.auth.getSession().then(({ data }) => apply(data.session));
 });

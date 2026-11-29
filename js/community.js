@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const open = (d) => (d.showModal ? d.showModal() : d.setAttribute('open', ''));
   const errAr = (e) => {
     const m = (e && e.message || '').toLowerCase();
-    if (m.includes('not confirmed')) return 'أكّد إيميلك أولًا من الرسالة اللي وصلتك (شوف السبام).';
+    if (m.includes('not confirmed')) return 'أكّد إيميلك أولًا من الرسالة اللي وصلتك.';
     if (m.includes('invalid login')) return 'الإيميل أو كلمة المرور غير صحيحة.';
     if (m.includes('already registered') || m.includes('already been registered')) return 'هذا الإيميل مسجّل. سجّل الدخول.';
     if (m.includes('password')) return 'كلمة المرور قصيرة (6 أحرف على الأقل).';
@@ -44,9 +44,18 @@ document.addEventListener('DOMContentLoaded', () => {
         <label>كلمة المرور<input id="au-p" type="password" dir="ltr" minlength="6" autocomplete="${mode === 'in' ? 'current-password' : 'new-password'}" required></label>
         <p class="up-msg" id="au-m" aria-live="polite"></p>
         <div class="btn-row"><button class="btn" type="submit">${mode === 'in' ? 'دخول' : 'إنشاء الحساب'}</button><button class="btn light" type="button" id="au-x">إغلاق</button></div>
+        ${mode === 'in' ? '<button class="cm-link" type="button" id="au-fg">نسيت كلمة المرور؟</button>' : ''}
         <button class="cm-link" type="button" id="au-s">${mode === 'in' ? 'ما عندك حساب؟ سجّل الآن' : 'عندك حساب؟ سجّل الدخول'}</button>
       </form>`;
       d.querySelector('#au-x').onclick = () => d.close();
+
+      const fg = d.querySelector('#au-fg'); if (fg) fg.onclick = async () => {
+        const em = d.querySelector('#au-e').value.trim(), mm = d.querySelector('#au-m');
+        if (!em) { mm.textContent = 'اكتب إيميلك أولًا ثم اضغط «نسيت كلمة المرور».'; return; }
+        mm.textContent = 'لحظة…';
+        const { error } = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + '/account.html' });
+        mm.textContent = error ? errAr(error) : 'أرسلنا رابط استعادة كلمة المرور إلى إيميلك.';
+      };
       d.querySelector('#au-s').onclick = () => { mode = mode === 'in' ? 'up' : 'in'; draw(); };
       d.querySelector('#au-f').onsubmit = async (e) => {
         e.preventDefault();
@@ -56,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
           ? await sb.auth.signInWithPassword({ email, password })
           : await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + "/account.html", data: { name: d.querySelector('#au-n').value.trim() } } });
         if (r.error) { m.textContent = errAr(r.error); return; }
-        if (!r.data.session) { m.textContent = 'أرسلنا رابط تأكيد إلى إيميلك. افتحه ثم سجّل الدخول هنا (شوف السبام إذا ما وصلك).'; mode = 'in'; return; }
+        if (!r.data.session) { m.textContent = 'أرسلنا رابط تأكيد إلى إيميلك. افتحه ثم سجّل الدخول هنا.'; mode = 'in'; return; }
         d.close(); if (then) then();
       };
     };
