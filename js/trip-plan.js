@@ -87,7 +87,7 @@
     const cMap = Object.fromEntries(CONTACTS.map(c => [c.id, c]));
     document.getElementById('trip-transport').innerHTML = `
       <ul class="check-list tips-list" style="margin-bottom:14px">${tips.map(t => `<li>${t}</li>`).join('')}</ul>
-      <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr))">${TRANSPORT.map(t => {
+      <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))">${TRANSPORT.map(t => {
         const c = t.contact ? cMap[t.contact] : null;
         return `<article class="contact-card"><b>${t.icon} ${t.name}</b><small>${t.use}</small>
           <div class="lnks">${c && c.phone ? `<a href="tel:${esc(c.phone)}" dir="ltr">${esc(c.phone)}</a>` : ''}${c && c.web ? `<a class="ghost" href="${esc(c.web)}" target="_blank" rel="noopener">الموقع</a>` : ''}</div></article>`;
@@ -160,7 +160,7 @@
     if (cool) notes.push('الشتاء: الليالي باردة في الجبال والصحراء، فاحمل ملابس دافئة.');
     if (group === 'family') notes.push('للعائلات: خُففت المحطات الجبلية والوعرة، وتأكّد من الراحة والسلامة عند الأودية.');
     notes.push('الخطة تقديرية من المسافات المستقيمة ×1.3 ولا تعتمد على ساعات فتح المواقع.');
-    document.getElementById('plan-out').innerHTML = `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${html}</div>
+    document.getElementById('plan-out').innerHTML = `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">${html}</div>
       <ul class="check-list tips-list" style="margin-top:16px">${notes.map(n => `<li>${n}</li>`).join('')}</ul>`;
   }
 

@@ -11,14 +11,14 @@
 <meta name="apple-mobile-web-app-title" content="لوحة التحكم">
 <meta name="theme-color" content="#f6f1e6">
 <title>لوحة التحكم | اكتشف عُمان</title>
-<link rel="stylesheet" href="css/style.css?v=115">
+<link rel="stylesheet" href="css/style.css?v=116">
 <style>
 body{padding:16px;max-width:760px;margin:0 auto}h1{font-size:1.4rem}.box{background:var(--card,#fff);border:1px solid var(--line,#d9cfb8);border-radius:14px;padding:14px;margin:14px 0}
 label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;border:1px solid var(--line,#d9cfb8);border-radius:10px;background:#fff;color:#1c2b2f}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.btn2{border:0;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer;background:#e8dfc9;color:#1c2b2f}.btn2.red{background:#b3342b;color:#fff}
 .item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line,#e3d9c3)}.item:last-child{border:0}
 #msg{position:sticky;top:8px;padding:10px 14px;border-radius:10px;background:#e3f4e8;color:#14532d;display:none;z-index:5}#msg.err{background:#fde7e5;color:#8a1c14}
-.day{display:grid;grid-template-columns:90px 1fr 40px;gap:6px;align-items:start;margin:6px 0}
+.day{display:grid;grid-template-columns:90px minmax(0,1fr) 40px;gap:6px;align-items:start;margin:6px 0}
 </style>
 </head>
 <body class="admin">
@@ -354,7 +354,7 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
 </script>
 </div>
 
-<script src="js/data.js?v=115"></script>
+<script src="js/data.js?v=116"></script>
 <script>
 (function(){
   var API='https://api.github.com', PATH='data/programs.json';
