@@ -92,7 +92,8 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) { alert('تعذّر حذف الحساب. حاول مرة ثانية.'); b.disabled = false; b.textContent = 'حذف حسابي'; }
   };
 
-  const apply = (s) => { me = s ? s.user : null; me ? user() : guest(); };
+  const NEXT = (new URLSearchParams(location.search).get('next') || '').match(/^[a-z-]+\.html$/) ? new URLSearchParams(location.search).get('next') : '';
+  const apply = (s) => { me = s ? s.user : null; if (me && NEXT) { location.replace(NEXT); return; } me ? user() : guest(); };
   sb.auth.onAuthStateChange((_e, s) => apply(s));
   sb.auth.getSession().then(({ data }) => apply(data.session));
 });
