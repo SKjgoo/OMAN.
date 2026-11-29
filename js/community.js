@@ -17,6 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const open = (d) => (d.showModal ? d.showModal() : d.setAttribute('open', ''));
   const errAr = (e) => {
     const m = (e && e.message || '').toLowerCase();
+    if (m.includes('not confirmed')) return 'أكّد إيميلك أولًا من الرسالة اللي وصلتك (شوف السبام).';
     if (m.includes('invalid login')) return 'الإيميل أو كلمة المرور غير صحيحة.';
     if (m.includes('already registered') || m.includes('already been registered')) return 'هذا الإيميل مسجّل. سجّل الدخول.';
     if (m.includes('password')) return 'كلمة المرور قصيرة (6 أحرف على الأقل).';
@@ -53,9 +54,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const email = d.querySelector('#au-e').value.trim(), password = d.querySelector('#au-p').value;
         const r = mode === 'in'
           ? await sb.auth.signInWithPassword({ email, password })
-          : await sb.auth.signUp({ email, password, options: { data: { name: d.querySelector('#au-n').value.trim() } } });
+          : await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + "/account.html", data: { name: d.querySelector('#au-n').value.trim() } } });
         if (r.error) { m.textContent = errAr(r.error); return; }
-        if (!r.data.session) { m.textContent = 'تم إنشاء الحساب. سجّل الدخول الآن.'; mode = 'in'; return; }
+        if (!r.data.session) { m.textContent = 'أرسلنا رابط تأكيد إلى إيميلك. افتحه ثم سجّل الدخول هنا (شوف السبام إذا ما وصلك).'; mode = 'in'; return; }
         d.close(); if (then) then();
       };
     };
