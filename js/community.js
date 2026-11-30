@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   if (!window.supabase) { $('cm-msg').textContent = 'تعذّر تحميل الخدمة. تأكد من الاتصال بالإنترنت.'; return; }
   const sb = window.supabase.createClient(SB_URL, SB_KEY);
+  let mode = 'grid', cmap = null, cLayer = null;
   let me = null, photos = [], liked = new Set(), cat = '', reported = new Set();
   const isAdmin = () => !!me && (me.email || '').toLowerCase() === ADMIN_EMAIL;
   const pub = (p) => `${SB_URL}/storage/v1/object/public/photos/${p}`;
@@ -102,6 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <span class="cm-likes">${liked.has(p.id) ? '♥' : '♡'} ${p.n}</span>
         <span class="cm-cap"><b>${esc(p.place)}</b><small>${esc(p.user_name)}</small></span>
       </button>`).join('');
+    if (mode === 'map') drawMap(list);
     if (!list.length) $('cm-msg').textContent = photos.length ? 'لا توجد نتائج.' : 'كن أول من يشارك صورة أو مقطعًا!';
     else $('cm-msg').textContent = '';
   }
@@ -109,6 +111,31 @@ document.addEventListener('DOMContentLoaded', () => {
   $('cm-cats').onclick = (e) => { const b = e.target.closest('[data-c]'); if (!b) return; cat = b.dataset.c; $('cm-cats').querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b)); render(); };
   $('cm-q').addEventListener('input', render); $('cm-sort').addEventListener('change', render);
   $('cm-grid').onclick = (e) => { const c = e.target.closest('.cm-card'); if (c) view(c.dataset.id); };
+
+  /* ---------- خريطة الصور ---------- */
+  function setMode(m) {
+    mode = m;
+    $('cm-m-grid').classList.toggle('on', m === 'grid'); $('cm-m-map').classList.toggle('on', m === 'map');
+    $('cm-map').hidden = m !== 'map'; $('cm-grid').hidden = m === 'map';
+    if (m === 'map' && !cmap && window.L) {
+      cmap = baseMap('cm-map', { scrollWheelZoom: true }); cmap.fitBounds(OMAN_BOUNDS); cLayer = L.layerGroup().addTo(cmap);
+    }
+    render();
+    if (cmap) setTimeout(() => cmap.invalidateSize(), 80);
+  }
+  function drawMap(list) {
+    if (!cmap) return;
+    cLayer.clearLayers();
+    const pts = list.filter(p => p.lat != null && p.lng != null);
+    pts.forEach(p => {
+      const th = pub(p.kind === 'video' ? (p.thumb || p.path) : p.path);
+      const m = L.marker([p.lat, p.lng], { icon: L.divIcon({ className: 'cm-pin-w', html: `<div class="cm-pin"><img src="${th}" alt="">${p.kind === 'video' ? '<b>▶</b>' : ''}</div>`, iconSize: [46, 46], iconAnchor: [23, 23] }) });
+      m.on('click', () => view(p.id)); m.addTo(cLayer);
+    });
+    if (pts.length) cmap.fitBounds(L.latLngBounds(pts.map(p => [p.lat, p.lng])).pad(0.3), { maxZoom: 12 });
+    $('cm-msg').textContent = pts.length ? '' : 'لا توجد صور محددة الموقع بعد. عند إضافة صورة حدّد موقعها على الخريطة.';
+  }
+  $('cm-m-grid').onclick = () => setMode('grid'); $('cm-m-map').onclick = () => setMode('map');
 
   /* ---------- عرض الصورة ---------- */
   function view(id) {
@@ -186,12 +213,16 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function addDlg() {
     if (!me) { authDlg(addDlg); return; }
-    const d = $('cm-up'); let file = null;
+    const d = $('cm-up'); let file = null, loc = null, amap = null, amk = null;
     d.innerHTML = `<form class="up-form" id="ad-f" method="dialog">
       <h3>أضف صورة أو مقطعًا</h3>
       <label class="up-pick">اختر صورة أو مقطع فيديو<input type="file" id="ad-file" accept="image/*,video/*"></label>
       <div class="up-prev" id="ad-prev"></div>
-      <label>اسم المكان<input id="ad-place" required maxlength="80"></label>
+      <label>اسم المكان<input id="ad-place" required maxlength="80" list="ad-dl" autocomplete="off"></label>
+      <datalist id="ad-dl">${(typeof DESTINATIONS !== 'undefined' ? DESTINATIONS : []).map(x => `<option value="${esc(x.name)}">`).join('')}</datalist>
+      <div class="ad-loc"><b>📍 موقع الصورة على الخريطة</b> <small class="muted">(اضغط على الخريطة لتحديده)</small>
+        <div id="ad-map" class="ad-map"></div>
+        <div class="row-s"><small id="ad-loc-t" class="muted">لم يُحدَّد الموقع</small><button type="button" class="btn light small" id="ad-loc-x">مسح</button></div></div>
       <label>وصف بسيط (اختياري)<input id="ad-cap" maxlength="200"></label>
       <label>التصنيف<select id="ad-cat">${Object.entries(CM_CATS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
       <p class="muted" style="font-size:.85rem">بنشر صورتك أو مقطعك تؤكد أنه من تصويرك (المقطع حتى 60 ثانية و30 ميجا)، وتظهر باسمك للجميع.</p>
@@ -199,7 +230,18 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="btn-row"><button class="btn" type="submit" id="ad-go">نشر</button><button class="btn light" type="button" id="ad-x">إغلاق</button></div>
     </form>`;
     const msg = (t, ok) => { const x = d.querySelector('#ad-m'); x.textContent = t; x.className = 'up-msg' + (ok ? ' ok' : ''); };
+    const setLoc = (ll, zoom) => {
+      loc = ll;
+      if (amk) { amap.removeLayer(amk); amk = null; }
+      if (ll && amap) { amk = L.marker([ll.lat, ll.lng]).addTo(amap); if (zoom) amap.setView([ll.lat, ll.lng], zoom); }
+      d.querySelector('#ad-loc-t').textContent = ll ? `تم تحديد الموقع (${ll.lat.toFixed(4)}، ${ll.lng.toFixed(4)})` : 'لم يُحدَّد الموقع';
+    };
     d.querySelector('#ad-x').onclick = () => d.close();
+    d.querySelector('#ad-loc-x').onclick = () => setLoc(null);
+    d.querySelector('#ad-place').addEventListener('input', (e) => {
+      const v = e.target.value.trim(); const hit = (typeof DESTINATIONS !== 'undefined' ? DESTINATIONS : []).find(x => x.name === v);
+      if (hit && !loc) setLoc({ lat: hit.lat, lng: hit.lng }, 11);
+    });
     d.querySelector('#ad-file').onchange = (e) => {
       file = e.target.files[0]; const pv = d.querySelector('#ad-prev'); pv.innerHTML = '';
       const isVid = file && /^video\//.test(file.type);
@@ -209,7 +251,7 @@ document.addEventListener('DOMContentLoaded', () => {
         v.onloadedmetadata = () => { if (v.duration > 61) { msg('المقطع أطول من 60 ثانية.'); file = null; pv.innerHTML = ''; e.target.value = ''; } else msg(''); };
       } else if (file) { msg(''); const im = new Image(); im.src = URL.createObjectURL(file); im.alt = ''; pv.appendChild(im); }
       if (file && !isVid && window.readPhotoGps && !d.querySelector('#ad-place').value) {
-        window.readPhotoGps(file).then(g => { const h = g && window.nearestDestination && window.nearestDestination(g, 25); if (h && !d.querySelector('#ad-place').value) d.querySelector('#ad-place').value = h.dest.name; }).catch(() => {});
+        window.readPhotoGps(file).then(g => { if (g && !loc) setLoc({ lat: g.lat, lng: g.lng }, 13); const h = g && window.nearestDestination && window.nearestDestination(g, 25); if (h && !d.querySelector('#ad-place').value) d.querySelector('#ad-place').value = h.dest.name; }).catch(() => {});
       }
     };
     d.querySelector('#ad-f').onsubmit = async (e) => {
@@ -227,12 +269,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const up = await sb.storage.from('photos').upload(path, blob, { contentType: ctype, cacheControl: '31536000' });
         if (up.error) throw up.error;
         if (thumb) { const ut = await sb.storage.from('photos').upload(tpath, thumb, { contentType: 'image/jpeg', cacheControl: '31536000' }); if (ut.error) tpath = null; }
-        const r = await sb.from('photos').insert({ kind: isVid ? 'video' : 'photo', thumb: tpath, user_name: nameOf(me), place: d.querySelector('#ad-place').value.trim(), caption: d.querySelector('#ad-cap').value.trim() || null, category: d.querySelector('#ad-cat').value, path });
+        const r = await sb.from('photos').insert({ kind: isVid ? 'video' : 'photo', thumb: tpath, lat: loc ? loc.lat : null, lng: loc ? loc.lng : null, user_name: nameOf(me), place: d.querySelector('#ad-place').value.trim(), caption: d.querySelector('#ad-cap').value.trim() || null, category: d.querySelector('#ad-cat').value, path });
         if (r.error) { await sb.storage.from('photos').remove([path].concat(tpath ? [tpath] : [])); throw r.error; }
         d.close(); load();
       } catch (er) { console.error(er); msg(/daily_limit/.test((er && er.message) || '') ? (file && /^video\//.test(file.type) ? 'وصلت الحد اليومي (3 مقاطع). حاول بكرة.' : 'وصلت الحد اليومي (10 صور). حاول بكرة.') : 'تعذّر النشر: ' + ((er && (er.message || er.error_description)) || 'خطأ غير معروف')); go.disabled = false; }
     };
     open(d);
+    if (window.L && window.baseMap) setTimeout(() => {
+      amap = baseMap('ad-map', { scrollWheelZoom: false }); amap.fitBounds(OMAN_BOUNDS); amap.on('click', (e) => setLoc({ lat: e.latlng.lat, lng: e.latlng.lng }));
+      setTimeout(() => amap.invalidateSize(), 150);
+    }, 60);
   }
   $('cm-add').onclick = addDlg;
 

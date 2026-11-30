@@ -23,7 +23,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="أرشدني">
   <meta name="application-name" content="أرشدني">
-  <link rel="stylesheet" href="css/style.css?v=144">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/style.css?v=145">
 </head>
 <body class="has-rail" data-page="community">
   <div id="site-header"></div>
@@ -43,8 +44,10 @@
       <input type="search" id="cm-q" placeholder="ابحث في صور المجتمع ..." aria-label="بحث">
       <select id="cm-sort" aria-label="الترتيب"><option value="new">الأحدث</option><option value="likes">الأكثر إعجابًا</option></select>
     </div>
+    <div class="cm-modes" role="tablist"><button type="button" class="chip on" id="cm-m-grid">🖼 الصور</button><button type="button" class="chip" id="cm-m-map">🗺 الخريطة</button></div>
     <div class="chips" id="cm-cats"></div>
     <p class="muted center" id="cm-msg"></p>
+    <div class="cm-map" id="cm-map" hidden></div>
     <div class="cm-grid" id="cm-grid"></div>
   </main>
 
@@ -53,13 +56,16 @@
   <dialog class="up-dlg cm-view" id="cm-view"></dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-  <script src="js/data.js?v=144"></script>
-  <script src="data/dest-extra.js?v=144"></script>
-  <script src="js/dest-apply.js?v=144"></script>
-  <script src="js/common.js?v=144"></script>
-  <script src="data/text-edits.js?v=144"></script>
-  <script src="js/text-edits.js?v=144"></script>
-  <script src="js/currency.js?v=144" defer></script>
-  <script src="js/community.js?v=144"></script>
+  <script src="js/data.js?v=145"></script>
+  <script src="data/dest-extra.js?v=145"></script>
+  <script src="js/dest-apply.js?v=145"></script>
+  <script src="js/common.js?v=145"></script>
+  <script src="data/text-edits.js?v=145"></script>
+  <script src="js/text-edits.js?v=145"></script>
+  <script src="js/currency.js?v=145" defer></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/mapcore.js?v=145"></script>
+  <script src="js/exif.js?v=145"></script>
+  <script src="js/community.js?v=145"></script>
 </body>
 </html>

@@ -1189,3 +1189,13 @@ body[data-page="chat"] .chat-form button{background:var(--brand);border-radius:1
 .cm-online[hidden]{display:none}
 .cm-online i{width:9px;height:9px;border-radius:50%;background:#35d07f;box-shadow:0 0 0 0 rgba(53,208,127,.7);animation:cmpulse 1.8s infinite}
 @keyframes cmpulse{70%{box-shadow:0 0 0 8px rgba(53,208,127,0)}100%{box-shadow:0 0 0 0 rgba(53,208,127,0)}}
+
+.cm-modes{display:flex;gap:8px;margin:8px 0}
+.cm-map{height:min(70vh,560px);border-radius:16px;overflow:hidden;border:1px solid var(--line);margin-bottom:14px;z-index:1}
+.cm-pin-w{background:none;border:0}
+.cm-pin{position:relative;width:46px;height:46px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4);overflow:hidden;background:#ddd}
+.cm-pin img{width:100%;height:100%;object-fit:cover;display:block}
+.cm-pin b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.35);font-size:.8rem}
+.ad-loc{margin:6px 0}
+.ad-map{height:200px;border-radius:12px;overflow:hidden;border:1px solid var(--line);margin:6px 0;z-index:1}
+.ad-loc .row-s{display:flex;justify-content:space-between;align-items:center;gap:8px}
