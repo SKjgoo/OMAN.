@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="لوحة التحكم">
 <meta name="theme-color" content="#f6f1e6">
 <title>لوحة التحكم | اكتشف عُمان</title>
-<link rel="stylesheet" href="css/style.css?v=133">
+<link rel="stylesheet" href="css/style.css?v=134">
 <style>
 body{padding:16px;max-width:760px;margin:0 auto}h1{font-size:1.4rem}.box{background:var(--card,#fff);border:1px solid var(--line,#d9cfb8);border-radius:14px;padding:14px;margin:14px 0}
 label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;border:1px solid var(--line,#d9cfb8);border-radius:10px;background:#fff;color:#1c2b2f}
@@ -336,7 +336,7 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
     $('cm-prc').textContent='('+progs.length+')';
     var l=progs.slice().sort(function(a,b){return (preps[b.id]||0)-(preps[a.id]||0)});
     $('cm-progs').innerHTML=l.length?l.map(function(p){var r=preps[p.id]||0;return '<div class="item" data-id="'+p.id+'" style="flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>'+esc(p.title)+'</b>'+(p.hidden?' <span style="color:#b3261e">• مخفي</span>':'')+'<br><small class="muted">'+esc(p.user_name)+' • <span dir="ltr">'+esc(em(p.user_id))+'</span> • '+(p.days||[]).length+' أيام'+(r?' • <b style="color:#b3261e">'+r+' بلاغ</b>':'')+'</small></div><div class="row"><button class="btn2" data-a="phide" type="button">'+(p.hidden?'إظهار':'إخفاء')+'</button><button class="btn2 red" data-a="pdel" type="button">حذف</button></div></div>'}).join(''):'<p class="muted">ما فيه برامج من المسافرين لحد الحين.</p>';
-    var rv=[];photos.forEach(function(p){if((reps[p.id]||0)>0||p.hidden)rv.push('صورة «'+esc(p.place)+'» — '+(reps[p.id]||0)+' بلاغ'+(p.hidden?' (مخفية)':''))});
+    var rv=[];photos.forEach(function(p){if((reps[p.id]||0)>0||p.hidden)rv.push((p.kind==='video'?'مقطع «':'صورة «')+esc(p.place)+'» — '+(reps[p.id]||0)+' بلاغ'+(p.hidden?' (مخفية)':''))});
     progs.forEach(function(p){if((preps[p.id]||0)>0||p.hidden)rv.push('برنامج «'+esc(p.title)+'» — '+(preps[p.id]||0)+' بلاغ'+(p.hidden?' (مخفي)':''))});
     $('cm-review').hidden=!rv.length;$('cm-review-t').innerHTML=rv.join('<br>');
   }
@@ -379,7 +379,7 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
 </script>
 </div>
 
-<script src="js/data.js?v=133"></script>
+<script src="js/data.js?v=134"></script>
 <script>
 (function(){
   var API='https://api.github.com', PATH='data/programs.json';

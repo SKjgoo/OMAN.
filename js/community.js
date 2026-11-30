@@ -98,11 +98,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if ($('cm-sort').value === 'likes') list = list.slice().sort((a, b) => b.n - a.n);
     $('cm-grid').innerHTML = list.map(p => `
       <button type="button" class="cm-card${p.hidden ? ' is-hidden' : ''}" data-id="${p.id}">
-        <img loading="lazy" src="${pub(p.path)}" alt="${esc(p.place)}">
+        <img loading="lazy" src="${pub(p.kind === 'video' ? (p.thumb || p.path) : p.path)}" alt="${esc(p.place)}">${p.kind === 'video' ? '<span class="cm-play" aria-hidden="true">▶</span>' : ''}
         <span class="cm-likes">${liked.has(p.id) ? '♥' : '♡'} ${p.n}</span>
         <span class="cm-cap"><b>${esc(p.place)}</b><small>${esc(p.user_name)}</small></span>
       </button>`).join('');
-    if (!list.length) $('cm-msg').textContent = photos.length ? 'لا توجد نتائج.' : 'كن أول من يشارك صورة!';
+    if (!list.length) $('cm-msg').textContent = photos.length ? 'لا توجد نتائج.' : 'كن أول من يشارك صورة أو مقطعًا!';
     else $('cm-msg').textContent = '';
   }
   $('cm-cats').innerHTML = `<button class="chip on" data-c="">الكل</button>` + Object.entries(CM_CATS).map(([k, v]) => `<button class="chip" data-c="${k}">${v}</button>`).join('');
@@ -116,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const d = $('cm-view');
     const mine = me && p.user_id === me.id;
     d.innerHTML = `<div class="cm-v">
-      <img src="${pub(p.path)}" alt="${esc(p.place)}">
+      ${p.kind === 'video' ? `<video src="${pub(p.path)}" poster="${p.thumb ? pub(p.thumb) : ''}" controls playsinline autoplay></video>` : `<img src="${pub(p.path)}" alt="${esc(p.place)}">`}
       <div class="cm-v-info">
         <h3>${esc(p.place)}${p.hidden ? ' <small>(مخفية)</small>' : ''}</h3>
         ${p.caption ? `<p>${esc(p.caption)}</p>` : ''}
@@ -140,8 +140,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     const del = d.querySelector('#v-del');
     if (del) del.onclick = async () => {
-      if (!confirm('حذف هذه الصورة؟')) return;
-      await sb.storage.from('photos').remove([p.path]);
+      if (!confirm(p.kind === 'video' ? 'حذف هذا المقطع؟' : 'حذف هذه الصورة؟')) return;
+      await sb.storage.from('photos').remove([p.path].concat(p.thumb ? [p.thumb] : []));
       const r = await sb.from('photos').delete().eq('id', id);
       if (r.error) return m('تعذّر الحذف.');
       photos = photos.filter(x => x.id !== id); d.close(); render();
@@ -170,17 +170,31 @@ document.addEventListener('DOMContentLoaded', () => {
     c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
     return new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
   }
+  function vthumb(f) {
+    return new Promise((res) => {
+      const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(f);
+      const done = (b) => { URL.revokeObjectURL(v.src); res(b); };
+      v.onerror = () => done(null);
+      v.onloadeddata = () => { v.currentTime = Math.min(0.5, (v.duration || 1) / 2); };
+      v.onseeked = () => {
+        const k = Math.min(1, 800 / Math.max(v.videoWidth, v.videoHeight, 1));
+        const c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k) || 400; c.height = Math.round(v.videoHeight * k) || 300;
+        try { c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); c.toBlob(done, 'image/jpeg', 0.8); } catch (e) { done(null); }
+      };
+      setTimeout(() => done(null), 8000);
+    });
+  }
   function addDlg() {
     if (!me) { authDlg(addDlg); return; }
     const d = $('cm-up'); let file = null;
     d.innerHTML = `<form class="up-form" id="ad-f" method="dialog">
-      <h3>أضف صورتك</h3>
-      <label class="up-pick">اختر الصورة<input type="file" id="ad-file" accept="image/*"></label>
+      <h3>أضف صورة أو مقطعًا</h3>
+      <label class="up-pick">اختر صورة أو مقطع فيديو<input type="file" id="ad-file" accept="image/*,video/*"></label>
       <div class="up-prev" id="ad-prev"></div>
       <label>اسم المكان<input id="ad-place" required maxlength="80"></label>
       <label>وصف بسيط (اختياري)<input id="ad-cap" maxlength="200"></label>
       <label>التصنيف<select id="ad-cat">${Object.entries(CM_CATS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
-      <p class="muted" style="font-size:.85rem">بنشر صورتك تؤكد أنها من تصويرك، وتظهر باسمك للجميع.</p>
+      <p class="muted" style="font-size:.85rem">بنشر صورتك أو مقطعك تؤكد أنه من تصويرك (المقطع حتى 60 ثانية و30 ميجا)، وتظهر باسمك للجميع.</p>
       <p class="up-msg" id="ad-m" aria-live="polite"></p>
       <div class="btn-row"><button class="btn" type="submit" id="ad-go">نشر</button><button class="btn light" type="button" id="ad-x">إغلاق</button></div>
     </form>`;
@@ -188,24 +202,35 @@ document.addEventListener('DOMContentLoaded', () => {
     d.querySelector('#ad-x').onclick = () => d.close();
     d.querySelector('#ad-file').onchange = (e) => {
       file = e.target.files[0]; const pv = d.querySelector('#ad-prev'); pv.innerHTML = '';
-      if (file) { const im = new Image(); im.src = URL.createObjectURL(file); im.alt = ''; pv.appendChild(im); }
-      if (file && window.readPhotoGps && !d.querySelector('#ad-place').value) {
+      const isVid = file && /^video\//.test(file.type);
+      if (isVid) {
+        if (file.size > 30 * 1024 * 1024) { msg('المقطع أكبر من 30 ميجا. اختر مقطعًا أقصر.'); file = null; e.target.value = ''; return; }
+        const v = document.createElement('video'); v.src = URL.createObjectURL(file); v.muted = true; v.playsInline = true; v.controls = true; pv.appendChild(v);
+        v.onloadedmetadata = () => { if (v.duration > 61) { msg('المقطع أطول من 60 ثانية.'); file = null; pv.innerHTML = ''; e.target.value = ''; } else msg(''); };
+      } else if (file) { msg(''); const im = new Image(); im.src = URL.createObjectURL(file); im.alt = ''; pv.appendChild(im); }
+      if (file && !isVid && window.readPhotoGps && !d.querySelector('#ad-place').value) {
         window.readPhotoGps(file).then(g => { const h = g && window.nearestDestination && window.nearestDestination(g, 25); if (h && !d.querySelector('#ad-place').value) d.querySelector('#ad-place').value = h.dest.name; }).catch(() => {});
       }
     };
     d.querySelector('#ad-f').onsubmit = async (e) => {
       e.preventDefault();
-      if (!file) return msg('اختر صورة.');
+      if (!file) return msg('اختر صورة أو مقطعًا.');
       const go = d.querySelector('#ad-go'); go.disabled = true; msg('جارٍ الرفع…', true);
       try {
-        const blob = await shrink(file);
-        const path = `${me.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
-        const up = await sb.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+        const isVid = /^video\//.test(file.type), id0 = `${me.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        let blob, path, thumb = null, tpath = null, ctype = 'image/jpeg';
+        if (isVid) {
+          ctype = file.type || 'video/mp4'; blob = file;
+          path = id0 + (/quicktime/.test(ctype) ? '.mov' : /webm/.test(ctype) ? '.webm' : '.mp4');
+          thumb = await vthumb(file); tpath = id0 + '-t.jpg';
+        } else { blob = await shrink(file); path = id0 + '.jpg'; }
+        const up = await sb.storage.from('photos').upload(path, blob, { contentType: ctype, cacheControl: '31536000' });
         if (up.error) throw up.error;
-        const r = await sb.from('photos').insert({ user_name: nameOf(me), place: d.querySelector('#ad-place').value.trim(), caption: d.querySelector('#ad-cap').value.trim() || null, category: d.querySelector('#ad-cat').value, path });
-        if (r.error) { await sb.storage.from('photos').remove([path]); throw r.error; }
+        if (thumb) { const ut = await sb.storage.from('photos').upload(tpath, thumb, { contentType: 'image/jpeg', cacheControl: '31536000' }); if (ut.error) tpath = null; }
+        const r = await sb.from('photos').insert({ kind: isVid ? 'video' : 'photo', thumb: tpath, user_name: nameOf(me), place: d.querySelector('#ad-place').value.trim(), caption: d.querySelector('#ad-cap').value.trim() || null, category: d.querySelector('#ad-cat').value, path });
+        if (r.error) { await sb.storage.from('photos').remove([path].concat(tpath ? [tpath] : [])); throw r.error; }
         d.close(); load();
-      } catch (er) { console.error(er); msg(/daily_limit/.test((er && er.message) || '') ? 'وصلت الحد اليومي (10 صور). حاول بكرة.' : 'تعذّر النشر: ' + ((er && (er.message || er.error_description)) || 'خطأ غير معروف')); go.disabled = false; }
+      } catch (er) { console.error(er); msg(/daily_limit/.test((er && er.message) || '') ? (file && /^video\//.test(file.type) ? 'وصلت الحد اليومي (3 مقاطع). حاول بكرة.' : 'وصلت الحد اليومي (10 صور). حاول بكرة.') : 'تعذّر النشر: ' + ((er && (er.message || er.error_description)) || 'خطأ غير معروف')); go.disabled = false; }
     };
     open(d);
   }

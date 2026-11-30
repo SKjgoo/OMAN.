@@ -74,3 +74,5 @@ begin
 end $$;
 drop trigger if exists program_reports_auto_hide on public.program_reports;
 create trigger program_reports_auto_hide after insert on public.program_reports for each row execute function public.auto_hide_program();
+
+-- فيديو المجتمع (migration: community_videos): أعمدة kind/thumb في photos، وحد 3 مقاطع يوميًا في limit_daily()، وحد حجم الملف 30MB
