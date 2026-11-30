@@ -21,7 +21,7 @@ const NAV = [
   { href: 'vr.html',           label: 'جولات VR 360°',   key: 'vr',      icon: '' },
   { href: 'plan.html',         label: 'خطّط رحلتك',      key: 'plan',    icon: '' },
   { href: 'programs.html',     label: 'برامج الرحلات',   key: 'programs', icon: '' },
-  { href: 'https://skjgoo.github.io/-/', label: 'خدمة العملاء', key: 'support', icon: '', ext: true },
+  { href: '#support', label: 'خدمة العملاء', key: 'support', icon: '' },
   { href: 'sos.html',          label: 'موقعي والطوارئ',  key: 'sos',     icon: '' }
 ];
 
@@ -130,9 +130,9 @@ if (onProxy()) {
     a.href = u.href;
   }, true);
 }
-(function(){var s=document.createElement('script');s.src='js/emergency.js?v=145';s.defer=true;document.head.appendChild(s);})();
+(function(){var s=document.createElement('script');s.src='js/emergency.js?v=146';s.defer=true;document.head.appendChild(s);})();
 if (isPack(getLang()) && !onProxy()) {
-  document.write('<script src="js/i18n-' + getLang() + '.js?v=145"><\/script><script src="js/i18n-menu.js?v=145"><\/script><script src="js/i18n.js?v=145"><\/script>');
+  document.write('<script src="js/i18n-' + getLang() + '.js?v=146"><\/script><script src="js/i18n-menu.js?v=146"><\/script><script src="js/i18n.js?v=146"><\/script>');
 }
 if (getLang() !== 'ar') {
   document.documentElement.lang = getLang();
@@ -453,7 +453,40 @@ function buildUploader(esc) {
 }
 
 /* زر خدمة العملاء العائم: يفتح الرابط في تبويب جديد */
-const SUPPORT_URL = 'https://skjgoo.github.io/-/';
+const SUPPORT_URL = '#support';
+const SUPPORT_WA = '96895969193', SUPPORT_IG = '_6wcy';
+/* صفحة خدمة العملاء داخل نفس الصفحة (طبقة منزلقة) بدل الانتقال لموقع آخر */
+function openSupport() {
+  if (document.getElementById('sup-ov')) return;
+  const ov = document.createElement('div');
+  ov.id = 'sup-ov'; ov.className = 'sup-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'خدمة العملاء');
+  ov.innerHTML = `<div class="sup-pg">
+    <button type="button" class="sup-x" aria-label="إغلاق">✕</button>
+    <header class="sup-h"><h2>للمناقشات والاستفسارات</h2><p>اختر الطريقة اللي تريحك</p></header>
+    <div class="sup-c">
+      <a class="sup-card sup-wa" href="https://wa.me/${SUPPORT_WA}" target="_blank" rel="noopener"><span class="sup-ic"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.500A8 8 0 0 1 8.400 18.600L4 20l1.400-4.100A8 8 0 1 1 20 11.500z"/><path d="M9 8.800c.3 2.600 2.700 5 5.300 5.300l1.200-1.200-1.800-1-.9.700a4.200 4.200 0 0 1-1.900-1.900l.7-.9-1-1.800z" fill="currentColor" stroke="none"/></svg></span><span class="sup-t"><b>واتساب</b><bdi dir="ltr">+968 9596 9193</bdi></span><span class="sup-go">‹</span></a>
+      <button type="button" class="sup-cp" data-cp="+96895969193" data-ok="تم نسخ الرقم ✓">نسخ الرقم</button>
+      <a class="sup-card sup-ig" href="https://instagram.com/${SUPPORT_IG}" target="_blank" rel="noopener"><span class="sup-ic"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.500" cy="6.500" r="1" fill="currentColor" stroke="none"/></svg></span><span class="sup-t"><b>إنستغرام</b><bdi dir="ltr">@${SUPPORT_IG}</bdi></span><span class="sup-go">‹</span></a>
+      <button type="button" class="sup-cp" data-cp="@${SUPPORT_IG}" data-ok="تم نسخ اليوزر ✓">نسخ اليوزر</button>
+    </div></div>`;
+  document.body.appendChild(ov);
+  document.documentElement.classList.add('sup-open');
+  const close = () => { ov.remove(); document.documentElement.classList.remove('sup-open'); document.removeEventListener('keydown', esc); };
+  const esc = (e) => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', esc);
+  ov.querySelector('.sup-x').onclick = close;
+  ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+  ov.querySelectorAll('.sup-cp').forEach(b => b.onclick = () => {
+    const t = b.dataset.cp, done = () => { const o = b.textContent; b.textContent = b.dataset.ok; setTimeout(() => { b.textContent = o; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done); else done();
+  });
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[href="#support"]');
+  if (!a) return;
+  e.preventDefault();
+  openSupport();
+});
 function buildSupport() {
   /* الزر العائم صار «اسأل المساعد»، وخدمة العملاء انتقلت للقائمة */
   if (document.querySelector('.support-fab')) return;
