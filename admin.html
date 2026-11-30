@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="لوحة التحكم">
 <meta name="theme-color" content="#f6f1e6">
 <title>لوحة التحكم | اكتشف عُمان</title>
-<link rel="stylesheet" href="css/style.css?v=137">
+<link rel="stylesheet" href="css/style.css?v=138">
 <style>
 body{padding:16px;max-width:760px;margin:0 auto}h1{font-size:1.4rem}.box{background:var(--card,#fff);border:1px solid var(--line,#d9cfb8);border-radius:14px;padding:14px;margin:14px 0}
 label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;border:1px solid var(--line,#d9cfb8);border-radius:10px;background:#fff;color:#1c2b2f}
@@ -299,7 +299,7 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
   var URL_='https://wwtxsbvnnizuwdyrqzkf.supabase.co',KEY='sb_publishable_LT2tqeb-ZJyMk7vRqLv85A_g3MjSvex',ADMIN='osidy2010@gmail.com';
   var CATS={nature:'الطبيعة',castles:'القلاع والحصون',beaches:'الشواطئ',wadis:'الوديان',villages:'القرى'};
   var $=function(i){return document.getElementById(i)},say=function(t,e){window.ADM.say(t,e)};
-  var sb=null,photos=[],users=[],reps={},progs=[],preps={};
+  var allrep=[],sb=null,photos=[],users=[],reps={},progs=[],preps={};
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function em(uid){var u=users.filter(function(x){return x.id===uid})[0];return u?u.email:''}
   function pub(p){return URL_+'/storage/v1/object/public/photos/'+p}
@@ -322,15 +322,15 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
   function reload(){
     Promise.all([
       sb.from('photos').select('*').order('created_at',{ascending:false}).limit(500),
-      sb.from('reports').select('photo_id'),
+      sb.from('reports').select('photo_id,owner_id,place,kind,cleared,created_at'),
       sb.rpc('admin_users'),
       sb.from('programs').select('*').order('created_at',{ascending:false}).limit(300),
-      sb.from('program_reports').select('program_id')
+      sb.from('program_reports').select('program_id,owner_id,place,cleared,created_at')
     ]).then(function(a){
       if(a[0].error){say('تعذّر تحميل الصور: '+a[0].error.message,true);return}
-      photos=a[0].data||[];reps={};(a[1].data||[]).forEach(function(r){reps[r.photo_id]=(reps[r.photo_id]||0)+1});
+      photos=a[0].data||[];reps={};allrep=[];(a[1].data||[]).forEach(function(r){if(!r.cleared)reps[r.photo_id]=(reps[r.photo_id]||0)+1;allrep.push({o:r.owner_id,w:(r.kind==='video'?'مقطع':'صورة')+' «'+(r.place||'—')+'»',c:r.cleared})});
       if(a[2].error){users=[];$('cm-users').innerHTML='<p class="muted">تعذّر تحميل المسجلين: '+esc(a[2].error.message)+'</p>'}else{users=a[2].data||[];drawUsers()}
-      progs=a[3].data||[];preps={};(a[4].data||[]).forEach(function(r){preps[r.program_id]=(preps[r.program_id]||0)+1});
+      progs=a[3].data||[];preps={};(a[4].data||[]).forEach(function(r){if(!r.cleared)preps[r.program_id]=(preps[r.program_id]||0)+1;allrep.push({o:r.owner_id,w:'برنامج «'+(r.place||'—')+'»',c:r.cleared})});
       drawPhotos();drawProgs();
     })}
   function drawProgs(){
@@ -344,7 +344,7 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
   }
   $('cm-progs').onclick=function(e){
     var b=e.target.closest('[data-a]');if(!b)return;var it=b.closest('.item'),p=progs.filter(function(x){return x.id===it.dataset.id})[0];if(!p)return;
-    if(b.dataset.a==='prrep'){if(!confirm('تصفير بلاغات هذا البرنامج؟'))return;var un=p.hidden&&confirm('البرنامج مخفي. تظهره بعد؟');sb.from('program_reports').delete().eq('program_id',p.id).then(function(r){if(r.error){say('تعذّر.',true);return}preps[p.id]=0;if(un){sb.from('programs').update({hidden:false}).eq('id',p.id).then(function(){p.hidden=false;drawProgs();say('تم التصفير والإظهار')})}else{drawProgs();say('تم تصفير البلاغات')}})}
+    if(b.dataset.a==='prrep'){if(!confirm('تصفير بلاغات هذا البرنامج؟'))return;var un=p.hidden&&confirm('البرنامج مخفي. تظهره بعد؟');sb.from('program_reports').update({cleared:true}).eq('program_id',p.id).then(function(r){if(r.error){say('تعذّر.',true);return}preps[p.id]=0;if(un){sb.from('programs').update({hidden:false}).eq('id',p.id).then(function(){p.hidden=false;drawProgs();say('تم التصفير والإظهار')})}else{drawProgs();say('تم تصفير البلاغات')}})}
     if(b.dataset.a==='phide'){sb.from('programs').update({hidden:!p.hidden}).eq('id',p.id).then(function(r){if(r.error)say('تعذّر.',true);else{p.hidden=!p.hidden;drawProgs()}})}
     if(b.dataset.a==='pdel'){if(!confirm('حذف برنامج «'+p.title+'»؟'))return;sb.from('programs').delete().eq('id',p.id).then(function(r){if(r.error)say('تعذّر الحذف.',true);else{progs=progs.filter(function(x){return x!==p});drawProgs();say('تم الحذف')}})}
   };
@@ -361,7 +361,7 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
   $('cm-f').onclick=function(e){var b=e.target.closest('[data-f]');if(!b)return;window.__pf=b.dataset.f;drawPhotos()};
   $('cm-photos').onclick=function(e){
     var b=e.target.closest('[data-a]');if(!b)return;var it=b.closest('.item'),p=photos.filter(function(x){return x.id===it.dataset.id})[0];if(!p)return;
-    if(b.dataset.a==='rrep'){if(!confirm('تصفير بلاغات هذا العنصر؟'))return;var un=p.hidden&&confirm('مخفي حاليًا. تظهره بعد؟');sb.from('reports').delete().eq('photo_id',p.id).then(function(r){if(r.error){say('تعذّر.',true);return}reps[p.id]=0;if(un){sb.from('photos').update({hidden:false}).eq('id',p.id).then(function(){p.hidden=false;drawPhotos();drawProgs();say('تم التصفير والإظهار')})}else{drawPhotos();drawProgs();say('تم تصفير البلاغات')}})}
+    if(b.dataset.a==='rrep'){if(!confirm('تصفير بلاغات هذا العنصر؟ (تبقى مسجلة في سجل صاحب الحساب)'))return;var un=p.hidden&&confirm('مخفي حاليًا. تظهره بعد؟');sb.from('reports').update({cleared:true}).eq('photo_id',p.id).then(function(r){if(r.error){say('تعذّر.',true);return}reps[p.id]=0;if(un){sb.from('photos').update({hidden:false}).eq('id',p.id).then(function(){p.hidden=false;drawPhotos();drawProgs();say('تم التصفير والإظهار')})}else{drawPhotos();drawProgs();say('تم تصفير البلاغات')}})}
     if(b.dataset.a==='hide'){sb.from('photos').update({hidden:!p.hidden}).eq('id',p.id).then(function(r){if(r.error)say('تعذّر.',true);else{p.hidden=!p.hidden;drawPhotos()}})}
     if(b.dataset.a==='del'){if(!confirm('حذف صورة «'+p.place+'»؟'))return;
       sb.storage.from('photos').remove([p.path]).then(function(){return sb.from('photos').delete().eq('id',p.id)}).then(function(r){if(r.error)say('تعذّر الحذف.',true);else{photos=photos.filter(function(x){return x!==p});drawPhotos();say('تم الحذف')}})}
@@ -377,9 +377,9 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
   };
   function drawUsers(){
     $('cm-uc').textContent='('+users.length+')';
-    var ur={};photos.forEach(function(p){ur[p.user_id]=(ur[p.user_id]||0)+(reps[p.id]||0)});progs.forEach(function(p){ur[p.user_id]=(ur[p.user_id]||0)+(preps[p.id]||0)});
+    var ur={},uw={};allrep.forEach(function(r){ur[r.o]=(ur[r.o]||0)+1;(uw[r.o]=uw[r.o]||{})[r.w]=((uw[r.o]||{})[r.w]||0)+1});
     users=users.slice().sort(function(a,b){return (ur[b.id]||0)-(ur[a.id]||0)});
-    $('cm-users').innerHTML=users.map(function(u){var n=ur[u.id]||0;return '<div class="item" data-u="'+u.id+'"><div><b>'+esc(u.name||'—')+'</b><br><small class="muted" dir="ltr">'+esc(u.email)+'</small><br>'+(n?'<small style="color:#b3261e;font-weight:700">⚠️ '+n+' بلاغ على محتواه</small><br>':'<small class="muted">بدون بلاغات</small><br>')+'<small class="muted">سجّل '+new Date(u.created_at).toLocaleDateString('ar')+' • '+u.photos+' صورة'+(u.last_sign_in_at?' • آخر دخول '+new Date(u.last_sign_in_at).toLocaleDateString('ar'):'')+'</small></div><button class="btn2 red" data-a="udel" style="flex:0 0 auto">حذف الحساب</button></div>'}).join('')||'<p class="muted">لا يوجد مسجلون.</p>'}
+    $('cm-users').innerHTML=users.map(function(u){var n=ur[u.id]||0;return '<div class="item" data-u="'+u.id+'"><div><b>'+esc(u.name||'—')+'</b><br><small class="muted" dir="ltr">'+esc(u.email)+'</small><br>'+(n?'<small style="color:#b3261e;font-weight:700">⚠️ '+n+' بلاغ إجمالي (يشمل المحذوف والمُصفَّر)</small><br><small class="muted">'+Object.keys(uw[u.id]).map(function(k){return esc(k)+' ×'+uw[u.id][k]}).join(' • ')+'</small><br>':'<small class="muted">بدون بلاغات</small><br>')+'<small class="muted">سجّل '+new Date(u.created_at).toLocaleDateString('ar')+' • '+u.photos+' صورة'+(u.last_sign_in_at?' • آخر دخول '+new Date(u.last_sign_in_at).toLocaleDateString('ar'):'')+'</small></div><button class="btn2 red" data-a="udel" style="flex:0 0 auto">حذف الحساب</button></div>'}).join('')||'<p class="muted">لا يوجد مسجلون.</p>'}
   $('cm-users').onclick=function(e){
     var b=e.target.closest('[data-a="udel"]');if(!b)return;var id=b.closest('.item').dataset.u,u=users.filter(function(x){return x.id===id})[0];
     if(!confirm('حذف حساب «'+(u.name||u.email)+'» وكل صوره نهائيًا؟'))return;
@@ -390,7 +390,7 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
 </script>
 </div>
 
-<script src="js/data.js?v=137"></script>
+<script src="js/data.js?v=138"></script>
 <script>
 (function(){
   var API='https://api.github.com', PATH='data/programs.json';
