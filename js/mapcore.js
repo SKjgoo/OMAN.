@@ -7,6 +7,7 @@ const OMAN_BOUNDS = [[16.3, 51.8], [26.6, 60.0]];
 /* مزوّدو الخرائط: إن فشل الأول (حجب أو شبكة) ننتقل تلقائياً للتالي */
 const TILE_SOURCES = [
   { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', opt: { maxZoom: 19, referrerPolicy: 'origin', attribution: '© <a href="https://www.openstreetmap.org/copyright">مساهمو OpenStreetMap</a>' } },
+  { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', opt: { maxZoom: 19, referrerPolicy: 'no-referrer', attribution: '© <a href="https://www.openstreetmap.org/copyright">مساهمو OpenStreetMap</a>' } },
   { url: 'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', opt: { maxZoom: 19, subdomains: 'abc', referrerPolicy: 'origin', attribution: '© OpenStreetMap France | © OpenStreetMap' } },
   { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', opt: { maxZoom: 18, attribution: 'Tiles © Esri' } },
   { url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', opt: { maxZoom: 17, subdomains: 'abc', attribution: '© OpenStreetMap, SRTM | © OpenTopoMap' } }
@@ -25,9 +26,9 @@ function baseMap(elId, opts) {
       clearTimeout(timer);
       timer = setTimeout(() => { if (ok === 0 && bad >= 2 && idx < TILE_SOURCES.length - 1) use(idx + 1); }, 1500);
     });
-    /* مؤقّت: لو ما وصلت ولا قطعة خلال 5 ثوانٍ (حجب صامت أو شبكة بطيئة) جرّب المزوّد التالي */
+    /* مؤقّت: لو ما وصلت ولا قطعة خلال 3.5 ثانية (حجب صامت أو شبكة بطيئة) جرّب المزوّد التالي */
     clearTimeout(wd);
-    wd = setTimeout(() => { if (ok === 0 && idx === i && idx < TILE_SOURCES.length - 1) use(idx + 1); }, 5000);
+    wd = setTimeout(() => { if (ok === 0 && idx === i && idx < TILE_SOURCES.length - 1) use(idx + 1); }, 3500);
   }
   use(0);
   /* الخريطة داخل حاوية كانت مخفية أو تغيّر حجمها: أعد الحساب */
