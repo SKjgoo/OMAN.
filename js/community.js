@@ -236,6 +236,20 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   $('cm-add').onclick = addDlg;
 
+  /* ---------- المتصلون الآن (Realtime Presence) ---------- */
+  try {
+    if (sb.channel) {
+      const key = 'v' + Math.random().toString(36).slice(2, 10);
+      const ch = sb.channel('community-online', { config: { presence: { key } } });
+      const draw = () => {
+        const n = Object.keys(ch.presenceState()).length;
+        const el = $('cm-online'); if (!el) return;
+        el.hidden = n < 1; el.querySelector('span').textContent = n === 1 ? 'أنت متصل الآن' : n + ' متصلون الآن';
+      };
+      ch.on('presence', { event: 'sync' }, draw).subscribe((st) => { if (st === 'SUBSCRIBED') ch.track({ t: Date.now() }); });
+    }
+  } catch (e) { /* العداد اختياري */ }
+
   sb.auth.onAuthStateChange((_ev, s) => { me = s ? s.user : null; renderUser(); load(); });
   sb.auth.getSession().then(({ data }) => { me = data.session ? data.session.user : null; renderUser(); load(); });
 });

@@ -1184,3 +1184,8 @@ body[data-page="chat"] .chat-form button{background:var(--brand);border-radius:1
 .cm-card{position:relative}
 .cm-v video{width:100%;max-height:70vh;background:#000;display:block;border-radius:14px 14px 0 0}
 .up-prev video{max-width:100%;max-height:220px;border-radius:10px}
+
+.cm-online{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-weight:700;font-size:.9rem}
+.cm-online[hidden]{display:none}
+.cm-online i{width:9px;height:9px;border-radius:50%;background:#35d07f;box-shadow:0 0 0 0 rgba(53,208,127,.7);animation:cmpulse 1.8s infinite}
+@keyframes cmpulse{70%{box-shadow:0 0 0 8px rgba(53,208,127,0)}100%{box-shadow:0 0 0 0 rgba(53,208,127,0)}}
