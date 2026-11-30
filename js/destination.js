@@ -61,6 +61,8 @@ document.addEventListener('DOMContentLoaded', () => {
           <p><a class="btn small" target="_blank" rel="noopener" href="https://wa.me/96894969193?text=${encodeURIComponent('صور من ' + d.name + ' (' + d.id + ')')}">شارك صورك لهذه الوجهة عبر واتساب</a></p>
         </div>
 
+        ${(d.videos && d.videos.length) ? `<div class="panel"><h2>فيديوهات</h2><div class="vid-grid">${d.videos.map(v => `<figure class="vid"><video controls playsinline preload="none" poster="${v.poster}" src="${v.src}"></video><figcaption>${v.cap}</figcaption></figure>`).join('')}</div></div>` : ''}
+
         <div class="panel">
           <h2>الموقع على الخريطة</h2>
           <div class="map-box" id="destmap" style="margin-top:12px"></div>

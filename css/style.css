@@ -1175,3 +1175,7 @@ body[data-page="chat"] .chat-form button{background:var(--brand);border-radius:1
 /* معرض الوجهة: مصغّرات 4 بجانب بعض */
 #gallery-panel .gal{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #gallery-panel .gal-i{aspect-ratio:1/1;border-radius:10px}
+
+.vid-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}
+.vid{margin:0}.vid video{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;background:#000;display:block}
+.vid figcaption{font-size:.88rem;color:var(--muted);margin-top:6px;text-align:center}
