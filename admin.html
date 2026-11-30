@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="لوحة التحكم">
 <meta name="theme-color" content="#f6f1e6">
 <title>لوحة التحكم | اكتشف عُمان</title>
-<link rel="stylesheet" href="css/style.css?v=136">
+<link rel="stylesheet" href="css/style.css?v=137">
 <style>
 body{padding:16px;max-width:760px;margin:0 auto}h1{font-size:1.4rem}.box{background:var(--card,#fff);border:1px solid var(--line,#d9cfb8);border-radius:14px;padding:14px;margin:14px 0}
 label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;border:1px solid var(--line,#d9cfb8);border-radius:10px;background:#fff;color:#1c2b2f}
@@ -339,6 +339,7 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
     $('cm-progs').innerHTML=l.length?l.map(function(p){var r=preps[p.id]||0;return '<div class="item" data-id="'+p.id+'" style="flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>'+esc(p.title)+'</b>'+(p.hidden?' <span style="color:#b3261e">• مخفي</span>':'')+'<br><small class="muted">'+esc(p.user_name)+' • <span dir="ltr">'+esc(em(p.user_id))+'</span> • '+(p.days||[]).length+' أيام'+(r?' • <b style="color:#b3261e">'+r+' بلاغ</b>':'')+'</small></div><div class="row">'+(r?'<button class="btn2" data-a="prrep" type="button">تصفير البلاغات</button>':'')+'<button class="btn2" data-a="phide" type="button">'+(p.hidden?'إظهار':'إخفاء')+'</button><button class="btn2 red" data-a="pdel" type="button">حذف</button></div></div>'}).join(''):'<p class="muted">ما فيه برامج من المسافرين لحد الحين.</p>';
     var rv=[];photos.forEach(function(p){if((reps[p.id]||0)>0||p.hidden)rv.push((p.kind==='video'?'مقطع «':'صورة «')+esc(p.place)+'» — '+(reps[p.id]||0)+' بلاغ'+(p.hidden?' (مخفية)':''))});
     progs.forEach(function(p){if((preps[p.id]||0)>0||p.hidden)rv.push('برنامج «'+esc(p.title)+'» — '+(preps[p.id]||0)+' بلاغ'+(p.hidden?' (مخفي)':''))});
+    drawUsers();
     $('cm-review').hidden=!rv.length;$('cm-review-t').innerHTML=rv.join('<br>');
   }
   $('cm-progs').onclick=function(e){
@@ -376,7 +377,9 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
   };
   function drawUsers(){
     $('cm-uc').textContent='('+users.length+')';
-    $('cm-users').innerHTML=users.map(function(u){return '<div class="item" data-u="'+u.id+'"><div><b>'+esc(u.name||'—')+'</b><br><small class="muted" dir="ltr">'+esc(u.email)+'</small><br><small class="muted">سجّل '+new Date(u.created_at).toLocaleDateString('ar')+' • '+u.photos+' صورة'+(u.last_sign_in_at?' • آخر دخول '+new Date(u.last_sign_in_at).toLocaleDateString('ar'):'')+'</small></div><button class="btn2 red" data-a="udel" style="flex:0 0 auto">حذف الحساب</button></div>'}).join('')||'<p class="muted">لا يوجد مسجلون.</p>'}
+    var ur={};photos.forEach(function(p){ur[p.user_id]=(ur[p.user_id]||0)+(reps[p.id]||0)});progs.forEach(function(p){ur[p.user_id]=(ur[p.user_id]||0)+(preps[p.id]||0)});
+    users=users.slice().sort(function(a,b){return (ur[b.id]||0)-(ur[a.id]||0)});
+    $('cm-users').innerHTML=users.map(function(u){var n=ur[u.id]||0;return '<div class="item" data-u="'+u.id+'"><div><b>'+esc(u.name||'—')+'</b><br><small class="muted" dir="ltr">'+esc(u.email)+'</small><br>'+(n?'<small style="color:#b3261e;font-weight:700">⚠️ '+n+' بلاغ على محتواه</small><br>':'<small class="muted">بدون بلاغات</small><br>')+'<small class="muted">سجّل '+new Date(u.created_at).toLocaleDateString('ar')+' • '+u.photos+' صورة'+(u.last_sign_in_at?' • آخر دخول '+new Date(u.last_sign_in_at).toLocaleDateString('ar'):'')+'</small></div><button class="btn2 red" data-a="udel" style="flex:0 0 auto">حذف الحساب</button></div>'}).join('')||'<p class="muted">لا يوجد مسجلون.</p>'}
   $('cm-users').onclick=function(e){
     var b=e.target.closest('[data-a="udel"]');if(!b)return;var id=b.closest('.item').dataset.u,u=users.filter(function(x){return x.id===id})[0];
     if(!confirm('حذف حساب «'+(u.name||u.email)+'» وكل صوره نهائيًا؟'))return;
@@ -387,7 +390,7 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
 </script>
 </div>
 
-<script src="js/data.js?v=136"></script>
+<script src="js/data.js?v=137"></script>
 <script>
 (function(){
   var API='https://api.github.com', PATH='data/programs.json';
