@@ -6,6 +6,7 @@ const OMAN_BOUNDS = [[16.3, 51.8], [26.6, 60.0]];
 
 /* مزوّدو الخرائط: إن فشل الأول (حجب أو شبكة) ننتقل تلقائياً للتالي */
 const TILE_SOURCES = [
+  { url: '/osm/{z}/{x}/{y}.png', opt: { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">مساهمو OpenStreetMap</a>' } },
   { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', opt: { maxZoom: 19, referrerPolicy: 'origin', attribution: '© <a href="https://www.openstreetmap.org/copyright">مساهمو OpenStreetMap</a>' } },
   { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', opt: { maxZoom: 19, referrerPolicy: 'no-referrer', attribution: '© <a href="https://www.openstreetmap.org/copyright">مساهمو OpenStreetMap</a>' } },
   { url: 'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', opt: { maxZoom: 19, subdomains: 'abc', referrerPolicy: 'origin', attribution: '© OpenStreetMap France | © OpenStreetMap' } },
