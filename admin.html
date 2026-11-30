@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="لوحة التحكم">
 <meta name="theme-color" content="#f6f1e6">
 <title>لوحة التحكم | اكتشف عُمان</title>
-<link rel="stylesheet" href="css/style.css?v=134">
+<link rel="stylesheet" href="css/style.css?v=135">
 <style>
 body{padding:16px;max-width:760px;margin:0 auto}h1{font-size:1.4rem}.box{background:var(--card,#fff);border:1px solid var(--line,#d9cfb8);border-radius:14px;padding:14px;margin:14px 0}
 label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;border:1px solid var(--line,#d9cfb8);border-radius:10px;background:#fff;color:#1c2b2f}
@@ -284,7 +284,8 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
 <div id="cm-body" hidden>
   <div class="box"><div class="row" style="align-items:center"><b style="flex:3" id="cm-who"></b><button class="btn2" id="cm-reload" type="button">تحديث</button><button class="btn2 red" id="cm-out" type="button">خروج</button></div></div>
   <div class="box" id="cm-review" hidden style="background:#fff4e5;border:1px solid #f0c27b"><b>⚠️ تحتاج مراجعة</b><div id="cm-review-t" style="margin-top:6px"></div></div>
-  <div class="box"><b>الصور <span id="cm-pc" class="muted"></span></b>
+  <div class="box"><b>الصور والمقاطع <span id="cm-pc" class="muted"></span></b>
+    <div id="cm-f" class="row" style="margin:8px 0;gap:6px;flex-wrap:wrap"></div>
     <input id="cm-q" placeholder="ابحث بالمكان أو الاسم..." style="margin:8px 0">
     <div id="cm-photos" style="max-height:520px;overflow:auto"></div></div>
   <div class="box"><b>برامج المسافرين <span id="cm-prc" class="muted"></span></b>
@@ -347,10 +348,15 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
   };
   function drawPhotos(){
     var q=$('cm-q').value.trim().toLowerCase();
-    var l=photos.filter(function(p){return !q||(p.place+' '+p.user_name+' '+(p.caption||'')).toLowerCase().indexOf(q)>-1});
+    var F=[['all','الكل',function(){return true}],['hid','🙈 مخفية',function(p){return p.hidden}],['rep','⚠️ عليها بلاغات',function(p){return (reps[p.id]||0)>0}],['vid','🎬 مقاطع',function(p){return p.kind==='video'}]];
+    window.__pf=window.__pf||'all';
+    $('cm-f').innerHTML=F.map(function(f){var n=photos.filter(f[2]).length;return '<button type="button" class="btn2" data-f="'+f[0]+'" style="'+(window.__pf===f[0]?'background:#3a75d0;color:#fff':'')+'">'+f[1]+' ('+n+')</button>'}).join('');
+    var ff=F.filter(function(f){return f[0]===window.__pf})[0][2];
+    var l=photos.filter(function(p){return ff(p)&&(!q||(p.place+' '+p.user_name+' '+(p.caption||'')).toLowerCase().indexOf(q)>-1)});
     l.sort(function(a,b){return (reps[b.id]||0)-(reps[a.id]||0)});
     $('cm-pc').textContent='('+photos.length+')';if(!l.length){$('cm-photos').innerHTML='<p class="muted">'+(photos.length?'ما فيه نتائج للبحث.':'ما فيه صور منشورة لحد الحين — لما ينشر أحد صورة بتظهر هنا وتقدر تعدّلها أو تحذفها.')+'</p>';return}
-    $('cm-photos').innerHTML=l.map(function(p){return '<div class="item" data-id="'+p.id+'" style="flex-wrap:wrap"><div style="display:flex;gap:10px;align-items:center;flex:1;min-width:200px"><img src="'+pub(p.path)+'" alt="" width="56" height="56" style="object-fit:cover;border-radius:8px'+(p.hidden?';opacity:.4':'')+'"><div><b>'+esc(p.place)+'</b><br><small class="muted">'+esc(p.user_name)+' • <span dir="ltr">'+esc(em(p.user_id))+'</span> • '+esc(CATS[p.category]||'')+(p.hidden?' • مخفية':'')+(reps[p.id]?' • <span style="color:#b3342b">'+reps[p.id]+' بلاغ</span>':'')+'</small></div></div><div class="row" style="flex:0 0 auto"><button class="btn2" data-a="edit">تعديل</button><button class="btn2" data-a="hide">'+(p.hidden?'إظهار':'إخفاء')+'</button><button class="btn2 red" data-a="del">حذف</button></div></div>'}).join('')||'<p class="muted">لا توجد صور.</p>'}
+    $('cm-photos').innerHTML=l.map(function(p){return '<div class="item" data-id="'+p.id+'" style="flex-wrap:wrap"><div style="display:flex;gap:10px;align-items:center;flex:1;min-width:200px"><img src="'+pub(p.kind==='video'?(p.thumb||p.path):p.path)+'" alt="" width="56" height="56" style="object-fit:cover;border-radius:8px'+(p.hidden?';opacity:.4':'')+'"><div><b>'+esc(p.place)+'</b><br><small class="muted">'+esc(p.user_name)+' • <span dir="ltr">'+esc(em(p.user_id))+'</span> • '+esc(CATS[p.category]||'')+(p.kind==='video'?' • 🎬 مقطع':'')+(p.hidden?' • <b style="color:#b3342b">🙈 مخفية</b>':'')+(reps[p.id]?' • <span style="color:#b3342b">'+reps[p.id]+' بلاغ</span>':'')+'</small></div></div><div class="row" style="flex:0 0 auto"><button class="btn2" data-a="edit">تعديل</button><button class="btn2" data-a="hide">'+(p.hidden?'إظهار':'إخفاء')+'</button><button class="btn2 red" data-a="del">حذف</button></div></div>'}).join('')||'<p class="muted">لا توجد صور.</p>'}
+  $('cm-f').onclick=function(e){var b=e.target.closest('[data-f]');if(!b)return;window.__pf=b.dataset.f;drawPhotos()};
   $('cm-photos').onclick=function(e){
     var b=e.target.closest('[data-a]');if(!b)return;var it=b.closest('.item'),p=photos.filter(function(x){return x.id===it.dataset.id})[0];if(!p)return;
     if(b.dataset.a==='hide'){sb.from('photos').update({hidden:!p.hidden}).eq('id',p.id).then(function(r){if(r.error)say('تعذّر.',true);else{p.hidden=!p.hidden;drawPhotos()}})}
@@ -379,7 +385,7 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
 </script>
 </div>
 
-<script src="js/data.js?v=134"></script>
+<script src="js/data.js?v=135"></script>
 <script>
 (function(){
   var API='https://api.github.com', PATH='data/programs.json';
