@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="لوحة التحكم">
 <meta name="theme-color" content="#f6f1e6">
 <title>لوحة التحكم | اكتشف عُمان</title>
-<link rel="stylesheet" href="css/style.css?v=135">
+<link rel="stylesheet" href="css/style.css?v=136">
 <style>
 body{padding:16px;max-width:760px;margin:0 auto}h1{font-size:1.4rem}.box{background:var(--card,#fff);border:1px solid var(--line,#d9cfb8);border-radius:14px;padding:14px;margin:14px 0}
 label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;border:1px solid var(--line,#d9cfb8);border-radius:10px;background:#fff;color:#1c2b2f}
@@ -336,13 +336,14 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
   function drawProgs(){
     $('cm-prc').textContent='('+progs.length+')';
     var l=progs.slice().sort(function(a,b){return (preps[b.id]||0)-(preps[a.id]||0)});
-    $('cm-progs').innerHTML=l.length?l.map(function(p){var r=preps[p.id]||0;return '<div class="item" data-id="'+p.id+'" style="flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>'+esc(p.title)+'</b>'+(p.hidden?' <span style="color:#b3261e">• مخفي</span>':'')+'<br><small class="muted">'+esc(p.user_name)+' • <span dir="ltr">'+esc(em(p.user_id))+'</span> • '+(p.days||[]).length+' أيام'+(r?' • <b style="color:#b3261e">'+r+' بلاغ</b>':'')+'</small></div><div class="row"><button class="btn2" data-a="phide" type="button">'+(p.hidden?'إظهار':'إخفاء')+'</button><button class="btn2 red" data-a="pdel" type="button">حذف</button></div></div>'}).join(''):'<p class="muted">ما فيه برامج من المسافرين لحد الحين.</p>';
+    $('cm-progs').innerHTML=l.length?l.map(function(p){var r=preps[p.id]||0;return '<div class="item" data-id="'+p.id+'" style="flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>'+esc(p.title)+'</b>'+(p.hidden?' <span style="color:#b3261e">• مخفي</span>':'')+'<br><small class="muted">'+esc(p.user_name)+' • <span dir="ltr">'+esc(em(p.user_id))+'</span> • '+(p.days||[]).length+' أيام'+(r?' • <b style="color:#b3261e">'+r+' بلاغ</b>':'')+'</small></div><div class="row">'+(r?'<button class="btn2" data-a="prrep" type="button">تصفير البلاغات</button>':'')+'<button class="btn2" data-a="phide" type="button">'+(p.hidden?'إظهار':'إخفاء')+'</button><button class="btn2 red" data-a="pdel" type="button">حذف</button></div></div>'}).join(''):'<p class="muted">ما فيه برامج من المسافرين لحد الحين.</p>';
     var rv=[];photos.forEach(function(p){if((reps[p.id]||0)>0||p.hidden)rv.push((p.kind==='video'?'مقطع «':'صورة «')+esc(p.place)+'» — '+(reps[p.id]||0)+' بلاغ'+(p.hidden?' (مخفية)':''))});
     progs.forEach(function(p){if((preps[p.id]||0)>0||p.hidden)rv.push('برنامج «'+esc(p.title)+'» — '+(preps[p.id]||0)+' بلاغ'+(p.hidden?' (مخفي)':''))});
     $('cm-review').hidden=!rv.length;$('cm-review-t').innerHTML=rv.join('<br>');
   }
   $('cm-progs').onclick=function(e){
     var b=e.target.closest('[data-a]');if(!b)return;var it=b.closest('.item'),p=progs.filter(function(x){return x.id===it.dataset.id})[0];if(!p)return;
+    if(b.dataset.a==='prrep'){if(!confirm('تصفير بلاغات هذا البرنامج؟'))return;var un=p.hidden&&confirm('البرنامج مخفي. تظهره بعد؟');sb.from('program_reports').delete().eq('program_id',p.id).then(function(r){if(r.error){say('تعذّر.',true);return}preps[p.id]=0;if(un){sb.from('programs').update({hidden:false}).eq('id',p.id).then(function(){p.hidden=false;drawProgs();say('تم التصفير والإظهار')})}else{drawProgs();say('تم تصفير البلاغات')}})}
     if(b.dataset.a==='phide'){sb.from('programs').update({hidden:!p.hidden}).eq('id',p.id).then(function(r){if(r.error)say('تعذّر.',true);else{p.hidden=!p.hidden;drawProgs()}})}
     if(b.dataset.a==='pdel'){if(!confirm('حذف برنامج «'+p.title+'»؟'))return;sb.from('programs').delete().eq('id',p.id).then(function(r){if(r.error)say('تعذّر الحذف.',true);else{progs=progs.filter(function(x){return x!==p});drawProgs();say('تم الحذف')}})}
   };
@@ -355,10 +356,11 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
     var l=photos.filter(function(p){return ff(p)&&(!q||(p.place+' '+p.user_name+' '+(p.caption||'')).toLowerCase().indexOf(q)>-1)});
     l.sort(function(a,b){return (reps[b.id]||0)-(reps[a.id]||0)});
     $('cm-pc').textContent='('+photos.length+')';if(!l.length){$('cm-photos').innerHTML='<p class="muted">'+(photos.length?'ما فيه نتائج للبحث.':'ما فيه صور منشورة لحد الحين — لما ينشر أحد صورة بتظهر هنا وتقدر تعدّلها أو تحذفها.')+'</p>';return}
-    $('cm-photos').innerHTML=l.map(function(p){return '<div class="item" data-id="'+p.id+'" style="flex-wrap:wrap"><div style="display:flex;gap:10px;align-items:center;flex:1;min-width:200px"><img src="'+pub(p.kind==='video'?(p.thumb||p.path):p.path)+'" alt="" width="56" height="56" style="object-fit:cover;border-radius:8px'+(p.hidden?';opacity:.4':'')+'"><div><b>'+esc(p.place)+'</b><br><small class="muted">'+esc(p.user_name)+' • <span dir="ltr">'+esc(em(p.user_id))+'</span> • '+esc(CATS[p.category]||'')+(p.kind==='video'?' • 🎬 مقطع':'')+(p.hidden?' • <b style="color:#b3342b">🙈 مخفية</b>':'')+(reps[p.id]?' • <span style="color:#b3342b">'+reps[p.id]+' بلاغ</span>':'')+'</small></div></div><div class="row" style="flex:0 0 auto"><button class="btn2" data-a="edit">تعديل</button><button class="btn2" data-a="hide">'+(p.hidden?'إظهار':'إخفاء')+'</button><button class="btn2 red" data-a="del">حذف</button></div></div>'}).join('')||'<p class="muted">لا توجد صور.</p>'}
+    $('cm-photos').innerHTML=l.map(function(p){return '<div class="item" data-id="'+p.id+'" style="flex-wrap:wrap"><div style="display:flex;gap:10px;align-items:center;flex:1;min-width:200px"><img src="'+pub(p.kind==='video'?(p.thumb||p.path):p.path)+'" alt="" width="56" height="56" style="object-fit:cover;border-radius:8px'+(p.hidden?';opacity:.4':'')+'"><div><b>'+esc(p.place)+'</b><br><small class="muted">'+esc(p.user_name)+' • <span dir="ltr">'+esc(em(p.user_id))+'</span> • '+esc(CATS[p.category]||'')+(p.kind==='video'?' • 🎬 مقطع':'')+(p.hidden?' • <b style="color:#b3342b">🙈 مخفية</b>':'')+(reps[p.id]?' • <span style="color:#b3342b">'+reps[p.id]+' بلاغ</span>':'')+'</small></div></div><div class="row" style="flex:0 0 auto">'+(reps[p.id]?'<button class="btn2" data-a="rrep">تصفير البلاغات</button>':'')+'<button class="btn2" data-a="edit">تعديل</button><button class="btn2" data-a="hide">'+(p.hidden?'إظهار':'إخفاء')+'</button><button class="btn2 red" data-a="del">حذف</button></div></div>'}).join('')||'<p class="muted">لا توجد صور.</p>'}
   $('cm-f').onclick=function(e){var b=e.target.closest('[data-f]');if(!b)return;window.__pf=b.dataset.f;drawPhotos()};
   $('cm-photos').onclick=function(e){
     var b=e.target.closest('[data-a]');if(!b)return;var it=b.closest('.item'),p=photos.filter(function(x){return x.id===it.dataset.id})[0];if(!p)return;
+    if(b.dataset.a==='rrep'){if(!confirm('تصفير بلاغات هذا العنصر؟'))return;var un=p.hidden&&confirm('مخفي حاليًا. تظهره بعد؟');sb.from('reports').delete().eq('photo_id',p.id).then(function(r){if(r.error){say('تعذّر.',true);return}reps[p.id]=0;if(un){sb.from('photos').update({hidden:false}).eq('id',p.id).then(function(){p.hidden=false;drawPhotos();drawProgs();say('تم التصفير والإظهار')})}else{drawPhotos();drawProgs();say('تم تصفير البلاغات')}})}
     if(b.dataset.a==='hide'){sb.from('photos').update({hidden:!p.hidden}).eq('id',p.id).then(function(r){if(r.error)say('تعذّر.',true);else{p.hidden=!p.hidden;drawPhotos()}})}
     if(b.dataset.a==='del'){if(!confirm('حذف صورة «'+p.place+'»؟'))return;
       sb.storage.from('photos').remove([p.path]).then(function(){return sb.from('photos').delete().eq('id',p.id)}).then(function(r){if(r.error)say('تعذّر الحذف.',true);else{photos=photos.filter(function(x){return x!==p});drawPhotos();say('تم الحذف')}})}
@@ -385,7 +387,7 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
 </script>
 </div>
 
-<script src="js/data.js?v=135"></script>
+<script src="js/data.js?v=136"></script>
 <script>
 (function(){
   var API='https://api.github.com', PATH='data/programs.json';
