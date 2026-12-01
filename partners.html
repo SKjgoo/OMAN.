@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(!t){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();</script>
+  <title>رحلات جبلية وتأجير سيارات ومرشدون | اكتشف عُمان</title>
+  <meta name="description" content="اطلب عرض سعر لرحلة جبلية أو سيارة أو مرشد سياحي، أو انضم كمزوّد خدمة.">
+  <meta name="theme-color" content="#f7f2ea">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_OM">
+  <meta property="og:title" content="رحلات جبلية وتأجير سيارات ومرشدون | اكتشف عُمان">
+  <meta property="og:description" content="اطلب رحلة جبلية أو سيارة أو مرشدًا سياحيًا.">
+  <meta property="og:image" content="images/grand-mosque.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="أرشدني">
+  <meta name="application-name" content="أرشدني">
+  <link rel="stylesheet" href="css/style.css?v=148">
+</head>
+<body class="has-rail" data-page="partners">
+  <div id="site-header"></div>
+  <section class="hero page-hero"><div class="container">
+    <span class="eyebrow">خدمات الرحلة</span>
+    <h1>رحلات جبلية <span>وسيارات ومرشدون</span></h1>
+    <p class="lead">أرسل طلبك ونتواصل معك مع المزوّد المناسب. الأسعار وطرق الدفع يحدّدها المزوّد ويؤكدها لك قبل الحجز.</p>
+  </div></section>
+  <section class="section"><div class="container">
+    <div class="pl-chips" id="pt-tabs" style="justify-content:center;margin-bottom:16px">
+      <button type="button" class="chip on" data-k="hike">رحلات جبلية وهايكنج</button>
+      <button type="button" class="chip" data-k="car">تأجير سيارات</button>
+      <button type="button" class="chip" data-k="guide">مرشدون سياحيون</button>
+      <button type="button" class="chip" data-k="join">انضم كمزوّد</button>
+    </div>
+    <form id="pt-form" class="pl-form" autocomplete="off">
+      <p id="pt-intro" class="pl-note" style="margin:0"></p>
+      <div id="pt-fields" style="display:grid;gap:14px"></div>
+      <div class="pl-q"><label for="pt-name">اسمك</label><input id="pt-name" required maxlength="80"></div>
+      <div class="pl-q"><label for="pt-contact">واتساب أو بريد للتواصل</label><input id="pt-contact" required maxlength="120"></div>
+      <div class="pl-q"><label for="pt-note">ملاحظات (اختياري)</label><textarea id="pt-note" rows="3" maxlength="600"></textarea></div>
+      <button type="submit" class="btn" id="pt-send">أرسل الطلب</button>
+      <p id="pt-msg" class="pl-note" role="status"></p>
+    </form>
+    <p class="pl-note" style="text-align:center;margin-top:14px">لا نعرض أسعارًا ثابتة هنا؛ السعر وطريقة الدفع (نقدًا، تحويل، بطاقة...) تُتفق عليها مباشرة مع المزوّد.</p>
+  </div></section>
+  <div id="site-footer"></div>
+  <script src="js/data.js?v=148"></script>
+  <script src="data/dest-extra.js?v=148"></script>
+  <script src="js/dest-apply.js?v=148"></script>
+  <script src="js/common.js?v=148"></script>
+  <script src="js/partners.js?v=148"></script>
+  <script src="data/text-edits.js?v=148"></script>
+  <script src="js/text-edits.js?v=148"></script>
+  <script src="js/currency.js?v=148" defer></script>
+</body>
+</html>
