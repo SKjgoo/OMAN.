@@ -1218,3 +1218,26 @@ body[data-page="chat"] .chat-form button{background:var(--brand);border-radius:1
 .sup-go{font-size:1.8rem;color:var(--muted)}
 .sup-cp{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:8px 22px;border-radius:999px;font:inherit;cursor:pointer;margin-bottom:12px}
 .sup-cp:hover{border-color:var(--brand);color:var(--brand)}
+
+/* منسّق الرحلة */
+.pl-form{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:16px;max-width:760px;margin:0 auto}
+.pl-q label{display:block;font-weight:700;margin-bottom:8px}
+.pl-q select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+.pl-q input[type=range]{width:100%;accent-color:var(--brand)}
+.pl-chips{display:flex;flex-wrap:wrap;gap:8px}
+.pl-chk{display:flex!important;gap:8px;align-items:center;font-weight:600!important}
+.pl-note{color:var(--muted);font-size:.85rem;display:block;margin-top:6px}
+.pl-out{max-width:760px;margin:22px auto 0;display:grid;gap:14px}
+.pl-sum{background:var(--surface-2);border-radius:12px;padding:12px 14px}
+.pl-warn{background:#fff6e0;border:1px solid var(--gold);border-radius:12px;padding:10px 12px;margin:0;color:#4a3a10}
+html[data-theme="dark"] .pl-warn{background:#2a2412;color:#f1e3b8}
+.pl-day{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.pl-day header{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.pl-n{font-weight:800;color:var(--brand)}
+.pl-meta,.pl-m{color:var(--muted);font-size:.86rem}
+.pl-day ol{margin:0;padding:0 18px 0 0;display:grid;gap:12px}
+.pl-tag{font-size:.8rem;color:var(--muted)}
+.pl-s{margin-top:2px}
+.pl-stay{margin:10px 0 0;font-size:.9rem}
+.pl-act{display:flex;flex-wrap:wrap;gap:8px}
+@media print{#site-header,#site-footer,.pl-form,.pl-act,.rail,.bottom-nav{display:none!important}}
