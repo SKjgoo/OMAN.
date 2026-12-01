@@ -1241,3 +1241,12 @@ html[data-theme="dark"] .pl-warn{background:#2a2412;color:#f1e3b8}
 .pl-stay{margin:10px 0 0;font-size:.9rem}
 .pl-act{display:flex;flex-wrap:wrap;gap:8px}
 @media print{#site-header,#site-footer,.pl-form,.pl-act,.rail,.bottom-nav{display:none!important}}
+/* المستشفيات */
+.hp-list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-bottom:14px}
+.hp-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.hp-img{position:relative;aspect-ratio:16/9;background:var(--surface-2)}
+.hp-img img{width:100%;height:100%;object-fit:cover;display:block}
+.hp-img span{display:none}
+.hp-img.empty{border-bottom:2px dashed var(--line);display:grid;place-items:center}
+.hp-img.empty span{display:block;color:var(--muted);font-size:.85rem}
+.hp-b{padding:12px;display:grid;gap:6px;justify-items:start}
