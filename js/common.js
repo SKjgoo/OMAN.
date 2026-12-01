@@ -21,6 +21,7 @@ const NAV = [
   { href: 'vr.html',           label: 'جولات VR 360°',   key: 'vr',      icon: '' },
   { href: 'plan.html',         label: 'خطّط رحلتك',      key: 'plan',    icon: '' },
   { href: 'fun.html',          label: 'ترفيه عائلي',     key: 'fun', icon: '' },
+  { href: 'access.html',       label: 'أماكن ميسّرة الوصول', key: 'access', icon: '' },
   { href: 'hospitals.html',    label: 'المستشفيات',      key: 'hospitals', icon: '' },
   { href: 'partners.html',     label: 'رحلات وسيارات ومرشدون', key: 'partners', icon: '' },
   { href: 'planner.html',      label: 'منسّق الرحلة',    key: 'planner', icon: '' },
@@ -36,7 +37,7 @@ const RAIL_GROUPS = [
   ['اكتشف عُمان', ['history', 'dest', 'map']],
   ['تجارب ومغامرات', ['community', 'adv', 'eco', 'fun', 'crafts']],
   ['خطط رحلتك', ['plan', 'planner', 'programs', 'partners', 'vr']],
-  ['خدماتك', ['safety', 'hospitals', '#fx', 'support']],
+  ['خدماتك', ['safety', 'hospitals', 'access', '#fx', 'support']],
   ['-', ['account']],
   [null, ['sos']]
 ];
@@ -134,9 +135,9 @@ if (onProxy()) {
     a.href = u.href;
   }, true);
 }
-(function(){var s=document.createElement('script');s.src='js/emergency.js?v=150';s.defer=true;document.head.appendChild(s);})();
+(function(){var s=document.createElement('script');s.src='js/emergency.js?v=151';s.defer=true;document.head.appendChild(s);})();
 if (isPack(getLang()) && !onProxy()) {
-  document.write('<script src="js/i18n-' + getLang() + '.js?v=150"><\/script><script src="js/i18n-menu.js?v=150"><\/script><script src="js/i18n.js?v=150"><\/script>');
+  document.write('<script src="js/i18n-' + getLang() + '.js?v=151"><\/script><script src="js/i18n-menu.js?v=151"><\/script><script src="js/i18n.js?v=151"><\/script>');
 }
 if (getLang() !== 'ar') {
   document.documentElement.lang = getLang();
