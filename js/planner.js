@@ -93,6 +93,7 @@
           <div class="pl-s">${esc(d.summary || '')}</div>
           <div class="pl-m">${d.duration ? 'المدة: ' + esc(d.duration) + ' · ' : ''}${d.bestTime ? 'الأفضل: ' + esc(d.bestTime) : ''}</div>
           ${x.leg > 5 ? `<div class="pl-m">من النقطة السابقة: نحو ${Math.round(x.leg)} كم (${fmtH(hrs(x.leg))})</div>` : ''}
+          ${d.id === 'masirah' ? '<div class="pl-m">الوصول بالعبارة من شنة: <a href="ferry.html">المواعيد والأسعار</a></div>' : ''}
           ${(d.tips && d.tips[0]) ? `<div class="pl-m">نصيحة: ${esc(d.tips[0])}</div>` : ''}</li>`;
       });
       h += '</ol>';

@@ -84,6 +84,7 @@
     else tips.push(`مسافة طويلة (${Math.round(km)} كم): فكّر في الطيران الداخلي إن وُجد خط، أو خصّص يومين للقيادة مع التزوّد بالوقود والراحة.`);
     if (did && NEEDS_4X4.includes(did)) tips.push('هذه الوجهة تحتاج عادةً سيارة دفع رباعي أو نقلًا مع مرشد، تحقّق من متطلبات الطريق.');
     if (ctx.B.gov === 'musandam' || ctx.A.gov === 'musandam') tips.push('الطريق البري لمسندم يمرّ عبر الإمارات؛ جهّز وثائق العبور والتأمين.');
+    if (did === 'masirah' || ctx.B.id === 'masirah' || /مصيرة/.test(ctx.B.label || '')) tips.push('الوصول إلى مصيرة بالعبارة من شنة: <a href="ferry.html">المواعيد والأسعار وطريقة الحجز</a>.');
     const cMap = Object.fromEntries(CONTACTS.map(c => [c.id, c]));
     document.getElementById('trip-transport').innerHTML = `
       <ul class="check-list tips-list" style="margin-bottom:14px">${tips.map(t => `<li>${t}</li>`).join('')}</ul>
@@ -153,6 +154,7 @@
       html += `<article class="plan-day"><h4>اليوم ${i + 1}${last ? ' — الوصول' : ''}</h4>
         ${stops.length ? `<ul class="near-list">${stops.map(({ p, k }) => `<li><span><a class="m" href="destination.html?id=${p.d.id}">${CATEGORIES[p.d.cat].icon} ${p.d.name}</a> <small class="muted">${govById(p.d.gov).name} • نحو ${Math.round(k)} كم</small></span>
           <a class="m" href="safety.html?loc=d:${p.d.id}"></a></li>`).join('')}</ul>` : '<p class="muted">يوم حر للراحة والأسواق والمطاعم القريبة.</p>'}
+        ${stops.some(({ p }) => p.d.id === 'masirah') ? '<p class="note" style="margin:8px 0 0">مصيرة جزيرة: تحتاج عبارة من شنة. <a href="ferry.html">المواعيد والأسعار</a></p>' : ''}
         <p class="muted" style="margin:8px 0 0;font-size:.9rem">قيادة تقديرية: ${Math.round(dayKm)} كم${dayKm > 350 ? ' يوم طويل، فكّر في تقليل المحطات' : ''}${!last && h ? ` • مبيت مقترح: <b>${h.n}</b> (${TIERS[h.tier]})` : ''}</p></article>`;
     });
     const notes = [];

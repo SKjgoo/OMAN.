@@ -91,6 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <h2>نصائح قبل الزيارة</h2>
           <ul class="check-list tips-list">${d.tips.map(t => `<li>${t}</li>`).join('')}</ul>
         </div>
+        ${d.id === 'masirah' ? `<div class="panel"><h2>كيف تصل؟</h2><p>الوصول إلى الجزيرة بالعبارة من شنة. تفقّد <a href="ferry.html">مواعيد وأسعار عبارات مصيرة</a> واحجز مسبقًا خصوصًا مع السيارة وفي العطل.</p></div>` : ''}
         ${(d.links && d.links.length) ? `<div class="panel"><h2>روابط مفيدة</h2><ul class="check-list">${d.links.map(l => `<li><a href="${l.u}" target="_blank" rel="noopener">${l.t}</a></li>`).join('')}</ul></div>` : ''}
       </div>
 
