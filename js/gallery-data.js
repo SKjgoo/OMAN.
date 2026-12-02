@@ -1,6 +1,8 @@
 /* معرض صور الوجهات. يُملأ تلقائيًا بالأداة tools/sort_photos.py
    الشكل: 'id-الوجهة': [ { src: 'images/gallery/<id>/1.jpg', cap: 'وصف اختياري' } ] */
 const GALLERY = {
+  "al-khaluf": [],
+  "khaluf-cave": [],
   "al-fara": [
     { "src": "images/gallery/al-fara/1.jpg", "cap": "حوض الماء بين النخيل وجبال وادي السحتن" }
   ],
