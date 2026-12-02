@@ -3,6 +3,8 @@
 const GALLERY = {
   "al-khaluf": [],
   "khaluf-cave": [],
+  "al-hoota-cave": [],
+  "marneef-cave": [],
   "al-fara": [
     { "src": "images/gallery/al-fara/1.jpg", "cap": "حوض الماء بين النخيل وجبال وادي السحتن" }
   ],
