@@ -1250,3 +1250,21 @@ html[data-theme="dark"] .pl-warn{background:#2a2412;color:#f1e3b8}
 .hp-img.empty{border-bottom:2px dashed var(--line);display:grid;place-items:center}
 .hp-img.empty span{display:block;color:var(--muted);font-size:.85rem}
 .hp-b{padding:12px;display:grid;gap:6px;justify-items:start}
+
+/* توحيد مظهر الصفحات الجديدة مع هوية الموقع */
+.pl-form,.pl-day,.hp-card,.pl-sum{border-radius:var(--radius);box-shadow:var(--shadow)}
+.pl-sum{background:var(--surface);border:1px solid var(--line);font-weight:600}
+.pl-warn{background:var(--note-bg);border:1px solid var(--note-line);color:var(--note-ink);border-radius:var(--radius-s)}
+html[data-theme="dark"] .pl-warn{background:var(--note-bg);color:var(--note-ink)}
+.pl-n{color:var(--accent)}
+.pl-q label,.pl-out h2{font-family:var(--font-head)}
+.pl-out h2{font-size:1.25rem;margin:10px 0 0;padding-inline-start:10px;border-inline-start:4px solid var(--gold)}
+.pl-q select,.pl-q input,.pl-q textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:var(--radius-s);background:var(--bg);color:var(--text);font:inherit}
+.pl-q select:focus,.pl-q input:focus,.pl-q textarea:focus{outline:2px solid var(--brand);outline-offset:1px}
+.pl-chips .chip{cursor:pointer}
+.pl-chips .chip.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.pl-day table td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.hp-img{aspect-ratio:16/10}
+.hp-card{transition:transform .15s}
+@media(hover:hover){.hp-card:hover{transform:translateY(-2px)}}
+.pl-form .btn{justify-self:start}
