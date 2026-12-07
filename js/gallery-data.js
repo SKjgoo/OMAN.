@@ -7,7 +7,9 @@ const GALLERY = {
   "khaluf-cave": [
     { "src": "images/gallery/khaluf-cave/1.jpg", "cap": "مدخل كهف الخلوف يطل على البحر" }
   ],
-  "al-hoota-cave": [],
+  "al-hoota-cave": [
+    { "src": "images/gallery/al-hoota-cave/1.jpg", "cap": "ممر الزوار داخل كهف الهوتة" }
+  ],
   "marneef-cave": [],
   "al-fara": [
     { "src": "images/gallery/al-fara/1.jpg", "cap": "حوض الماء بين النخيل وجبال وادي السحتن" }
