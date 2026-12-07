@@ -4,7 +4,9 @@ const GALLERY = {
   "al-khaluf": [
     { "src": "images/gallery/al-khaluf/1.jpg", "cap": "كثبان بيضاء على ساحل الخلوف وسيارات دفع رباعي" }
   ],
-  "khaluf-cave": [],
+  "khaluf-cave": [
+    { "src": "images/gallery/khaluf-cave/1.jpg", "cap": "مدخل كهف الخلوف يطل على البحر" }
+  ],
   "al-hoota-cave": [],
   "marneef-cave": [],
   "al-fara": [
