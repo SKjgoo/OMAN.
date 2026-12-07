@@ -1,7 +1,9 @@
 /* معرض صور الوجهات. يُملأ تلقائيًا بالأداة tools/sort_photos.py
    الشكل: 'id-الوجهة': [ { src: 'images/gallery/<id>/1.jpg', cap: 'وصف اختياري' } ] */
 const GALLERY = {
-  "al-khaluf": [],
+  "al-khaluf": [
+    { "src": "images/gallery/al-khaluf/1.jpg", "cap": "كثبان بيضاء على ساحل الخلوف وسيارات دفع رباعي" }
+  ],
   "khaluf-cave": [],
   "al-hoota-cave": [],
   "marneef-cave": [],
