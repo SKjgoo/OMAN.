@@ -1268,3 +1268,10 @@ html[data-theme="dark"] .pl-warn{background:var(--note-bg);color:var(--note-ink)
 .hp-card{transition:transform .15s}
 @media(hover:hover){.hp-card:hover{transform:translateY(-2px)}}
 .pl-form .btn{justify-self:start}
+/* أزرار رأس صفحة الوجهة: شبكة مرتبة بدل الأزرار الكبيرة المبعثرة */
+.dest-hero .btn-row{display:grid;grid-auto-flow:row dense;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:520px;margin-top:18px}
+.dest-hero .btn-row .btn{min-height:46px;padding:8px 12px;font-size:.92rem;line-height:1.25;justify-content:center;text-align:center;border-radius:14px;margin:0;width:100%}
+.dest-hero .btn-row .btn:not(.ghost){grid-column:1/-1}
+.dest-hero .btn-row .btn.ghost{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.38);color:#fff;box-shadow:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.dest-hero .btn-row .btn.ghost:hover{background:rgba(255,255,255,.24)}
+@media(min-width:720px){.dest-hero .btn-row{display:flex;flex-wrap:wrap;max-width:none}.dest-hero .btn-row .btn{width:auto;min-width:150px}.dest-hero .btn-row .btn:not(.ghost){grid-column:auto}}
