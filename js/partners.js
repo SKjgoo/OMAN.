@@ -36,6 +36,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => {
     show('hike');
+    document.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) { show(b.dataset.go); $('pt-form').scrollIntoView({ behavior: 'smooth' }); } });
     $('pt-tabs').onclick = (e) => { const b = e.target.closest('.chip'); if (b) show(b.dataset.k); };
     $('pt-form').onsubmit = async (e) => {
       e.preventDefault();

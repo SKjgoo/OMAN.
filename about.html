@@ -23,7 +23,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="أرشدني">
   <meta name="application-name" content="أرشدني">
-  <link rel="stylesheet" href="css/style.css?v=164">
+  <link rel="stylesheet" href="css/style.css?v=165">
 </head>
 <body class="has-rail" data-page="about">
   <div id="site-header"></div>
@@ -32,7 +32,7 @@
     <div class="container">
       <span class="eyebrow">عن المشروع</span>
       <h1>اكتشف عُمان</h1>
-      <p class="lead">منصّة عربية تفاعلية تجمع الوجهات والخرائط والجولات الافتراضية والمساعد الذكي والسلامة والحرف، في مكان واحد وبلغات متعددة.</p>
+      <p class="lead">منصّة عربية تفاعلية تجمع الوجهات والخرائط والجولات الافتراضية ومساعد المحادثة وتنسيق الرحلات والسلامة والحرف، في مكان واحد وبلغات متعددة.</p>
     </div>
   </section>
 
@@ -71,15 +71,26 @@
         </ul></div>
 
       <div class="panel"><h2>التقنيات المستخدمة</h2>
-        <p>HTML وCSS وJavaScript بدون خادم (موقع ثابت على GitHub Pages)، خرائط OpenStreetMap وLeaflet، A-Frame وThree.js للعرض ثلاثي الأبعاد، Open-Meteo لبيانات الطقس، Web Speech للمرشد الصوتي، Service Worker للعمل دون إنترنت، وGoogle Translate للترجمة.</p>
-        <p class="muted">المساعد الحالي قائم على قاعدة معرفة وبحث نصي داخل المتصفح، وليس نموذجًا توليديًا. ويمكن ترقيته لاحقًا بربطه بنموذج لغوي عبر خادم.</p></div>
+        <p>واجهة الموقع بـ HTML وCSS وJavaScript، وتُستضاف على Vercel. قاعدة البيانات والحسابات وتخزين الصور على Supabase (مع صلاحيات أمان على مستوى الصفوف، وتحديث لحظي لعدد المتصلين)، وتنبيهات البريد الإلكتروني التلقائية عن البلاغات. الخرائط OpenStreetMap وLeaflet مع تنزيل خرائط المحافظات للعمل دون إنترنت، وA-Frame وThree.js للعرض ثلاثي الأبعاد، وOpen-Meteo للطقس، وWeb Speech للمرشد الصوتي، وService Worker لتثبيت الموقع كتطبيق. الترجمة بقواميس مُعدّة مسبقًا لـ16 لغة مع ترجمة جوجل لما تبقى.</p>
+        <p class="muted">مساعد المحادثة قائم على قاعدة معرفة وبحث نصي داخل المتصفح، وليس نموذج ذكاء اصطناعي توليديًا. ويمكن ترقيته لاحقًا بربطه بنموذج لغوي عبر خادم.</p></div>
+
+      <div class="panel"><h2>أثرنا على المجتمع والبيئة</h2>
+        <ul class="check-list">
+          <li><b>المجتمع المحلي:</b> نعرّف بالمرشدين والحرفيين وأصحاب الاستراحات والرحلات المحلية، فيصل الدخل السياحي إلى أهل المناطق وليس فقط الأماكن المعروفة.</li>
+          <li><b>تنويع الوجهات:</b> نبرز قرى ووديانًا وكهوفًا وسواحل أقل شهرة (مثل الخلوف والفراعة)، لتخفيف الازدحام عن المواقع المشهورة.</li>
+          <li><b>الحفاظ على البيئة:</b> كل وجهة فيها تنبيهات حفاظ ونظافة (عدم السباحة في الأفلاج، عدم ترك المخلفات، الابتعاد عن الحواف)، وصفحة للسياحة البيئية.</li>
+          <li><b>السلامة:</b> تحذيرات الطقس والسيول والحرارة، وبلاغات المجتمع، وروابط الطوارئ والمستشفيات.</li>
+          <li><b>الشمول:</b> قسم أماكن ميسّرة الوصول (قيد التحقق) وترجمة لـ16 لغة وخرائط دون إنترنت للمناطق البعيدة.</li>
+          <li><b>تراث الحرف:</b> دليل الحرف العُمانية وتسويقها رقميًا.</li>
+        </ul>
+        <p class="muted">هذه أهداف وتصميم المنصة، ولم نقس أثرها الفعلي بعد على أرض الواقع.</p></div>
 
       <div class="panel"><h2>الدقة والمصادر</h2>
         <p>تحتوي كل صفحة وجهة على روابط لمراجع رسمية للتحقق. المعلومات ملخّصة للتعريف، والأوقات والأسعار تتغير، لذا يُنصح دائمًا بمراجعة الجهة المعنية. ويمكنك الإبلاغ عن أي خطأ عبر خدمة العملاء لنصحّحه.</p></div>
 
       <div class="panel"><h2>الاستدامة والاستمرارية</h2>
         <ul class="check-list">
-          <li>تكلفة التشغيل منخفضة لأن الموقع ثابت ولا يحتاج خوادم.</li>
+          <li>تكلفة التشغيل منخفضة نسبيًا لأن الواجهة ثابتة وتُستضاف على Vercel، وقاعدة البيانات على Supabase.</li>
           <li>محتوى الوجهات والحرف في ملفات بيانات بسيطة يسهل على أي عضو في الفريق تحديثها.</li>
           <li>إمكانية استقبال صور الزوار وبيانات الحرفيين تدريجيًا.</li>
           <li>خطة التوسّع: ربط بنموذج ذكاء اصطناعي، وحجوزات حقيقية مع المنظّمين، وقناة بيع فعلية للحرفيين بعد التنسيق مع الجهات المختصة.</li>
@@ -91,15 +102,15 @@
 
   <div id="site-footer"></div>
 
-  <script src="js/data.js?v=164"></script>
-  <script src="data/dest-extra.js?v=164"></script>
-  <script src="js/dest-apply.js?v=164"></script>
-  <script src="js/adventure-data.js?v=164"></script>
-  <script src="js/crafts-data.js?v=164"></script>
-  <script src="js/common.js?v=164"></script>
-  <script src="data/text-edits.js?v=164"></script>
-  <script src="js/text-edits.js?v=164"></script>
-  <script src="js/currency.js?v=164" defer></script>
-  <script src="js/about.js?v=164"></script>
+  <script src="js/data.js?v=165"></script>
+  <script src="data/dest-extra.js?v=165"></script>
+  <script src="js/dest-apply.js?v=165"></script>
+  <script src="js/adventure-data.js?v=165"></script>
+  <script src="js/crafts-data.js?v=165"></script>
+  <script src="js/common.js?v=165"></script>
+  <script src="data/text-edits.js?v=165"></script>
+  <script src="js/text-edits.js?v=165"></script>
+  <script src="js/currency.js?v=165" defer></script>
+  <script src="js/about.js?v=165"></script>
 </body>
 </html>
