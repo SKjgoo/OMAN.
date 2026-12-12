@@ -10,7 +10,9 @@ const GALLERY = {
   "al-hoota-cave": [
     { "src": "images/gallery/al-hoota-cave/1.jpg", "cap": "ممر الزوار داخل كهف الهوتة" }
   ],
-  "marneef-cave": [],
+  "marneef-cave": [
+    { "src": "images/gallery/marneef-cave/1.jpg", "cap": "صخور المرنيف المطلة على البحر وممرات الزوار" }
+  ],
   "al-fara": [
     { "src": "images/gallery/al-fara/1.jpg", "cap": "حوض الماء بين النخيل وجبال وادي السحتن" }
   ],
