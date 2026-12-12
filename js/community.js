@@ -79,12 +79,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ---------- التحميل ---------- */
+  let plusIds = new Set();
+  const badge = (p) => plusIds.has(p.user_id) ? ' <span class="cm-plus" title="عضو عُمان بلس">★ بلس</span>' : '';
   async function load() {
     $('cm-msg').textContent = 'جارٍ التحميل…';
     const { data, error } = await sb.from('photos').select('*, likes(count)').order('created_at', { ascending: false }).limit(300);
     if (error) { $('cm-msg').textContent = 'تعذّر تحميل الصور.'; return; }
     photos = (data || []).map(p => ({ ...p, n: (p.likes && p.likes[0] && p.likes[0].count) || 0 }));
     liked = new Set();
+    try { const pr = await sb.rpc('plus_user_ids'); plusIds = new Set((pr.data || []).map(x => (typeof x === 'string' ? x : Object.values(x)[0]))); } catch (e) { plusIds = new Set(); }
     if (me) {
       const r = await sb.from('likes').select('photo_id').eq('user_id', me.id);
       (r.data || []).forEach(x => liked.add(x.photo_id));
@@ -101,7 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <button type="button" class="cm-card${p.hidden ? ' is-hidden' : ''}" data-id="${p.id}">
         <img loading="lazy" src="${pub(p.kind === 'video' ? (p.thumb || p.path) : p.path)}" alt="${esc(p.place)}">${p.kind === 'video' ? '<span class="cm-play" aria-hidden="true">▶</span>' : ''}
         <span class="cm-likes">${liked.has(p.id) ? '♥' : '♡'} ${p.n}</span>
-        <span class="cm-cap"><b>${esc(p.place)}</b><small>${esc(p.user_name)}</small></span>
+        <span class="cm-cap"><b>${esc(p.place)}</b><small>${esc(p.user_name)}${badge(p)}</small></span>
       </button>`).join('');
     if (mode === 'map') drawMap(list);
     if (!list.length) $('cm-msg').textContent = photos.length ? 'لا توجد نتائج.' : 'كن أول من يشارك صورة أو مقطعًا!';
@@ -147,7 +150,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="cm-v-info">
         <h3>${esc(p.place)}${p.hidden ? ' <small>(مخفية)</small>' : ''}</h3>
         ${p.caption ? `<p>${esc(p.caption)}</p>` : ''}
-        <p class="muted">${esc(p.user_name)} • ${ago(p.created_at)} • ${esc(CM_CATS[p.category] || '')}</p>
+        <p class="muted">${esc(p.user_name)}${badge(p)} • ${ago(p.created_at)} • ${esc(CM_CATS[p.category] || '')}</p>
         <div class="btn-row">
           <button class="btn" id="v-like" type="button">${liked.has(p.id) ? '♥' : '♡'} <span id="v-n">${p.n}</span></button>
           ${mine || isAdmin() ? '<button class="btn light" id="v-del" type="button">حذف</button>' : ''}

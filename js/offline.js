@@ -72,7 +72,15 @@
         <div class="pl-m of-msg"></div>
         <button class="btn small of-btn" type="button">${on ? 'حذف' : 'تنزيل'}</button></div>`;
       const bar = el.querySelector('.of-bar'), btn = el.querySelector('.of-btn'), msg = el.querySelector('.of-msg');
-      btn.onclick = () => on ? remove(r) : download(r, bar, btn, msg);
+      btn.onclick = async () => {
+        if (on) return remove(r);
+        const have = Object.keys(lsGet()).filter(k => lsGet()[k]).length;
+        if (have >= 1) {
+          const st = window.PLUS ? await PLUS.status() : { plus: false };
+          if (!st.plus) { msg.innerHTML = 'المجاني ينزّل محافظة واحدة. لتنزيل كل المحافظات <a href="plus.html">فعّل عُمان بلس</a>.'; return; }
+        }
+        download(r, bar, btn, msg);
+      };
       box.appendChild(el);
     });
   }

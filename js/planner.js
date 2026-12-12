@@ -102,7 +102,7 @@
     });
     if (r.dropped) h += `<p class="pl-warn">لم تتسع ${r.dropped} وجهات لعدد أيامك؛ زد الأيام أو اختر إيقاعًا مكثفًا لتشملها.</p>`;
     h += '<p class="pl-note">المسافات والأزمنة تقديرية. تحقق من مواعيد العمل والطقس قبل الانطلاق.</p>';
-    h += '<div class="pl-act"><button class="btn small" id="pl-print" type="button">طباعة</button> <button class="btn small" id="pl-share" type="button">نسخ / مشاركة</button> <button class="btn small" id="pl-redo" type="button">تعديل الإجابات</button></div>';
+    h += '<div class="pl-act"><button class="btn small" id="pl-print" type="button">طباعة</button> <button class="btn small" id="pl-share" type="button">نسخ / مشاركة</button> <button class="btn small" id="pl-redo" type="button">تعديل الإجابات</button> <button class="btn small" id="pl-save" type="button">حفظ الجدول ★ بلس</button></div><p class="pl-note" id="pl-save-msg" role="status"></p>';
     const out = $('pl-out'); out.innerHTML = h; out.hidden = false;
     out.scrollIntoView({ behavior: 'smooth', block: 'start' });
     $('pl-print').onclick = () => window.print();
@@ -111,6 +111,7 @@
       const t = 'جدولي في عُمان\n' + r.days.map((dy, i) => 'اليوم ' + (i + 1) + ': ' + dy.items.map(x => x.d.name).join(' ← ')).join('\n');
       try { if (navigator.share) await navigator.share({ title: 'جدولي في عُمان', text: t }); else { await navigator.clipboard.writeText(t); $('pl-share').textContent = 'تم النسخ'; } } catch (e) {}
     };
+    $('pl-save').onclick = () => savePlan(o);
     try { localStorage.setItem('planner_last', JSON.stringify({ ...o, int: [...o.int] })); } catch (e) {}
   }
 
@@ -126,6 +127,45 @@
     sync();
   }
 
+  /* ===== حفظ الجداول (عُمان بلس) ===== */
+  const PLUS_LINK = '<a href="plus.html">فعّل عُمان بلس</a>';
+  function planTitle(o) {
+    const g = GOVERNORATES.find(x => x.id === o.base);
+    return (o.days + ' أيام من ' + (g ? g.name : '') + ' — ' + MONTHS[o.month - 1]).slice(0, 80);
+  }
+  async function savePlan(o) {
+    const m = $('pl-save-msg'); m.style.color = '';
+    if (!window.PLUS) { m.textContent = 'تعذّر تحميل الخدمة.'; return; }
+    const s = await PLUS.status();
+    if (s.offline) { m.textContent = 'تعذّر الاتصال بالخدمة. حاول لاحقًا.'; return; }
+    if (!s.logged) { m.innerHTML = 'سجّل دخولك من <a href="account.html">حسابي</a> ثم احفظ جدولك. الحفظ لأعضاء عُمان بلس.'; return; }
+    if (!s.plus) { m.innerHTML = 'حفظ الجداول لأعضاء بلس. ' + PLUS_LINK + ' لتحفظ جدولك وترجع له من أي جهاز.'; return; }
+    const sb = await PLUS.client();
+    const { error } = await sb.from('saved_plans').insert({ title: planTitle(o), data: { ...o, int: [...o.int] } });
+    if (error) { m.textContent = 'تعذّر الحفظ. حاول مرة أخرى.'; return; }
+    m.textContent = 'تم حفظ الجدول في حسابك ✓'; loadSaved();
+  }
+  async function loadSaved() {
+    const box = $('pl-saved'); if (!box || !window.PLUS) return;
+    const s = await PLUS.status();
+    if (!s.plus) { box.hidden = true; return; }
+    const sb = await PLUS.client();
+    const { data } = await sb.from('saved_plans').select('id,title,data,created_at').order('created_at', { ascending: false });
+    box.hidden = false;
+    box.innerHTML = '<h3>جداولي المحفوظة</h3>' + ((data || []).length ? data.map(x => `<div class="pl-day" data-id="${x.id}" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:160px">${esc(x.title)}</b><button class="btn small" data-a="open" type="button">فتح</button><button class="btn small ghost" data-a="del" type="button">حذف</button></div>`).join('') : '<p class="muted">ما عندك جداول محفوظة بعد.</p>');
+    box.onclick = async (e) => {
+      const b = e.target.closest('[data-a]'); if (!b) return;
+      const id = b.closest('[data-id]').dataset.id, row = (data || []).find(x => x.id === id);
+      if (b.dataset.a === 'del') { if (confirm('حذف هذا الجدول؟')) { await sb.from('saved_plans').delete().eq('id', id); loadSaved(); } return; }
+      const d = row.data;
+      $('pl-days').value = d.days; $('pl-dv').textContent = d.days; $('pl-month').value = String(d.month); $('pl-base').value = d.base; $('pl-acc').checked = !!d.acc;
+      st.int = new Set(d.int || []); st.who = d.who || st.who; st.pace = d.pace || st.pace;
+      chips('pl-int', CATEGORIES, false); chips('pl-who', WHO, true, 'who'); chips('pl-pace', PACE, true, 'pace');
+      const o = { days: +d.days, month: +d.month, base: d.base, int: new Set(st.int), who: st.who, pace: st.pace, acc: !!d.acc };
+      render(o, build(o));
+    };
+  }
+
   let _i = 0;
   function init() {
     if (_i++) return;
@@ -135,6 +175,7 @@
     $('pl-base').value = 'muscat';
     chips('pl-int', CATEGORIES, false); chips('pl-who', WHO, true, 'who'); chips('pl-pace', PACE, true, 'pace');
     $('pl-days').oninput = () => { $('pl-dv').textContent = $('pl-days').value; };
+    loadSaved();
     $('pl-form').onsubmit = (e) => {
       e.preventDefault();
       const o = { days: +$('pl-days').value, month: +$('pl-month').value, base: $('pl-base').value, int: new Set(st.int), who: st.who, pace: st.pace, acc: $('pl-acc').checked };
