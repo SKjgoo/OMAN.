@@ -76,8 +76,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const st = await PLUS.status(true);
         const star = '<span class="cm-plus" role="img" aria-label="Plus"><i></i></span>';
         if (st.plus) $('ac-name').insertAdjacentHTML('beforeend', ' ' + star);
-        if (st.plus && st.until) box.innerHTML = star + ' <b>اشتراكك فعّال ✓</b> · ينتهي في ' + esc(PLUS.fmtDate(st.until));
-        else if (st.plus) box.innerHTML = star + ' <b>حساب المشرف ✓</b>';
+        if (st.plus && st.until) box.innerHTML = '<b>اشتراكك فعّال ✓</b> · ينتهي في ' + esc(PLUS.fmtDate(st.until));
+        else if (st.plus) box.innerHTML = '<b>حساب المشرف ✓</b>';
         else box.innerHTML = 'ليس لديك اشتراك بلس حاليًا. <a href="plus.html">فعّل عُمان بلس</a>';
       } catch (e) { /* */ }
     })();
