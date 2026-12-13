@@ -80,7 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ---------- التحميل ---------- */
   let plusIds = new Set();
-  const badge = (p) => plusIds.has(p.user_id) ? ' <span class="cm-plus" title="عضو عُمان بلس">★ بلس</span>' : '';
+  const badge = (p) => plusIds.has(p.user_id) ? ' <span class="cm-plus" role="img" aria-label="Plus" title="Oman Plus"><i></i></span>' : '';
   async function load() {
     $('cm-msg').textContent = 'جارٍ التحميل…';
     const { data, error } = await sb.from('photos').select('*, likes(count)').order('created_at', { ascending: false }).limit(300);
@@ -88,6 +88,13 @@ document.addEventListener('DOMContentLoaded', () => {
     photos = (data || []).map(p => ({ ...p, n: (p.likes && p.likes[0] && p.likes[0].count) || 0 }));
     liked = new Set();
     try { const pr = await sb.rpc('plus_user_ids'); plusIds = new Set((pr.data || []).map(x => (typeof x === 'string' ? x : Object.values(x)[0]))); } catch (e) { plusIds = new Set(); }
+    if (plusIds.size) {
+      try {
+        const have = new Set(photos.map(p => p.id));
+        const r2 = await sb.from('photos').select('*, likes(count)').in('user_id', [...plusIds]).order('created_at', { ascending: false }).limit(150);
+        (r2.data || []).forEach(p => { if (!have.has(p.id)) photos.push({ ...p, n: (p.likes && p.likes[0] && p.likes[0].count) || 0 }); });
+      } catch (e) { /* */ }
+    }
     if (me) {
       const r = await sb.from('likes').select('photo_id').eq('user_id', me.id);
       (r.data || []).forEach(x => liked.add(x.photo_id));
@@ -100,6 +107,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const q = norm($('cm-q').value.trim());
     let list = photos.filter(p => (!cat || p.category === cat) && (!q || norm(p.place + ' ' + p.caption + ' ' + p.user_name).includes(q)));
     if ($('cm-sort').value === 'likes') list = list.slice().sort((a, b) => b.n - a.n);
+    if (plusIds.size) list = list.filter(p => plusIds.has(p.user_id)).concat(list.filter(p => !plusIds.has(p.user_id)));
     $('cm-grid').innerHTML = list.map(p => `
       <button type="button" class="cm-card${p.hidden ? ' is-hidden' : ''}" data-id="${p.id}">
         <img loading="lazy" src="${pub(p.kind === 'video' ? (p.thumb || p.path) : p.path)}" alt="${esc(p.place)}">${p.kind === 'video' ? '<span class="cm-play" aria-hidden="true">▶</span>' : ''}

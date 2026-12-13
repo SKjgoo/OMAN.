@@ -1275,8 +1275,9 @@ html[data-theme="dark"] .pl-warn{background:var(--note-bg);color:var(--note-ink)
 .dest-hero .btn-row .btn.ghost{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.38);color:#fff;box-shadow:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .dest-hero .btn-row .btn.ghost:hover{background:rgba(255,255,255,.24)}
 @media(min-width:720px){.dest-hero .btn-row{display:flex;flex-wrap:wrap;max-width:none}.dest-hero .btn-row .btn{width:auto;min-width:150px}.dest-hero .btn-row .btn:not(.ghost){grid-column:auto}}
-/* شارة عُمان بلس */
-.cm-plus{display:inline-block;margin-inline-start:6px;padding:0 7px;border-radius:999px;background:var(--gold);color:#3a2a00;font-size:.68rem;font-weight:700;line-height:1.6;vertical-align:middle}
+/* شارة عُمان بلس: نجمة بألوان علم عُمان (أبيض وأحمر وأخضر) */
+.cm-plus{display:inline-block;margin-inline-start:5px;width:1.5em;height:1.5em;vertical-align:-.35em;filter:drop-shadow(0 0 1px rgba(0,0,0,.65))}
+.cm-plus i{display:block;width:100%;height:100%;background:linear-gradient(to bottom,#fff 0 33.4%,#db161b 33.4% 66.6%,#008000 66.6% 100%);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
 /* نماذج بلس */
 #pl-redeem label,#pl-req label{display:block;margin-bottom:12px;font-weight:600;font-size:.92rem}
 #pl-redeem input,#pl-req input{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font:inherit}

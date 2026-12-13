@@ -152,7 +152,7 @@
     const sb = await PLUS.client();
     const { data } = await sb.from('saved_plans').select('id,title,data,created_at').order('created_at', { ascending: false });
     box.hidden = false;
-    box.innerHTML = '<h3>جداولي المحفوظة</h3>' + ((data || []).length ? data.map(x => `<div class="pl-day" data-id="${x.id}" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:160px">${esc(x.title)}</b><button class="btn small" data-a="open" type="button">فتح</button><button class="btn small ghost" data-a="del" type="button">حذف</button></div>`).join('') : '<p class="muted">ما عندك جداول محفوظة بعد.</p>');
+    box.innerHTML = '<h3>جداولي المحفوظة</h3>' + ((data || []).length ? data.map(x => `<div class="pl-day" data-id="${x.id}" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:160px">${esc(x.title)}</b><button class="btn small" data-a="open" type="button">فتح الجدول</button><button class="btn small ghost" data-a="del" type="button">حذف</button></div>`).join('') : '<p class="muted">ما عندك جداول محفوظة بعد.</p>');
     box.onclick = async (e) => {
       const b = e.target.closest('[data-a]'); if (!b) return;
       const id = b.closest('[data-id]').dataset.id, row = (data || []).find(x => x.id === id);

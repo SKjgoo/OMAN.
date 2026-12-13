@@ -31,7 +31,7 @@
     return stP;
   }
   function fmtDate(d) {
-    try { return d.toLocaleDateString('ar-OM-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' }); }
+    try { const lg = (typeof getLang === 'function' ? getLang() : 'ar'); return d.toLocaleDateString(lg + '-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' }); }
     catch (e) { return d.toISOString().slice(0, 10); }
   }
   window.PLUS = { client, status, fmtDate, URL: URL_, KEY };
