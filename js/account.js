@@ -70,6 +70,16 @@ document.addEventListener('DOMContentLoaded', () => {
     $('ac-guest').hidden = true; $('ac-user').hidden = false; $('ac-msg').textContent = '';
     const n = nameOf(me);
     $('ac-name').textContent = n; $('ac-email').textContent = me.email || '';
+    (async () => {
+      const box = $('ac-plus'); if (!box) return;
+      try {
+        const st = await PLUS.status(true);
+        const star = '<span class="cm-plus" role="img" aria-label="Plus"><i></i></span>';
+        if (st.plus && st.until) box.innerHTML = star + ' <b>اشتراكك فعّال ✓</b> · ينتهي في ' + esc(PLUS.fmtDate(st.until));
+        else if (st.plus) box.innerHTML = star + ' <b>حساب المشرف ✓</b>';
+        else box.innerHTML = 'ليس لديك اشتراك بلس حاليًا. <a href="plus.html">فعّل عُمان بلس</a>';
+      } catch (e) { /* */ }
+    })();
     $('ac-av').textContent = (n || '?').trim().charAt(0).toUpperCase();
     $('st-since').textContent = new Date(me.created_at).toLocaleDateString('ar', { year: 'numeric', month: 'short' });
     const { data, error } = await sb.from('photos').select('*, likes(count)').eq('user_id', me.id).order('created_at', { ascending: false });
