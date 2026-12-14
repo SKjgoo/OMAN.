@@ -11,18 +11,48 @@
 <meta name="apple-mobile-web-app-title" content="لوحة التحكم">
 <meta name="theme-color" content="#f6f1e6">
 <title>لوحة التحكم | اكتشف عُمان</title>
-<link rel="stylesheet" href="css/style.css?v=175">
+<link rel="stylesheet" href="css/style.css?v=176">
 <style>
-body{padding:16px;max-width:760px;margin:0 auto}h1{font-size:1.4rem}.box{background:var(--card,#fff);border:1px solid var(--line,#d9cfb8);border-radius:14px;padding:14px;margin:14px 0}
-label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;border:1px solid var(--line,#d9cfb8);border-radius:10px;background:#fff;color:#1c2b2f}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.btn2{border:0;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer;background:#e8dfc9;color:#1c2b2f}.btn2.red{background:#b3342b;color:#fff}
-.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line,#e3d9c3)}.item:last-child{border:0}
-#msg{position:sticky;top:8px;padding:10px 14px;border-radius:10px;background:#e3f4e8;color:#14532d;display:none;z-index:5}#msg.err{background:#fde7e5;color:#8a1c14}
+:root{--ad-navy:#14213a;--ad-navy2:#1d2f52;--ad-gold:#c9a24a;--ad-gold2:#e6c878;--ad-bg:#f4f1ea;--ad-card:#fff;--ad-line:#e6dfcf;--ad-ink:#1c2b2f}
+html{color-scheme:light}
+body{padding:14px 14px 40px;max-width:780px;margin:0 auto;background:var(--ad-bg);color:var(--ad-ink)}
+.ad-head{display:flex;align-items:center;gap:14px;margin:4px 0 14px;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,var(--ad-navy),var(--ad-navy2));color:#fff;box-shadow:0 8px 22px rgba(20,33,58,.22);position:relative;overflow:hidden}
+.ad-head:after{content:"";position:absolute;inset-inline-end:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(230,200,120,.35),transparent 70%)}
+.ad-head img{border-radius:16px;border:2px solid var(--ad-gold);flex:none}
+.ad-head h1{margin:0;font-size:1.45rem;color:#fff}.ad-head small{display:block;color:var(--ad-gold2);margin-top:2px}
+h1{font-size:1.4rem}
+.box{background:var(--ad-card);border:1px solid var(--ad-line);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 2px 10px rgba(20,33,58,.06)}
+.box>b:first-child,form.box>b:first-child{display:block;font-size:1.05rem;color:var(--ad-navy);padding-bottom:10px;margin-bottom:10px;border-bottom:2px solid var(--ad-line);position:relative}
+.box>b:first-child:after,form.box>b:first-child:after{content:"";position:absolute;inset-inline-start:0;bottom:-2px;width:56px;height:2px;background:var(--ad-gold)}
+label{display:block;font-size:.9rem;font-weight:600;margin:12px 0;color:var(--ad-navy)}
+input,textarea,select{display:block;width:100%;margin-top:5px;padding:11px 12px;font:inherit;font-weight:400;border:1px solid var(--ad-line);border-radius:12px;background:#fcfbf8;color:var(--ad-ink)}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--ad-gold);outline-offset:1px;background:#fff}
+input[type=checkbox]{display:inline;width:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.btn2{border:1px solid var(--ad-line);border-radius:12px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;background:#f3efe4;color:var(--ad-navy);transition:transform .12s,box-shadow .12s}
+.btn2:hover{box-shadow:0 3px 10px rgba(20,33,58,.12)}.btn2:active{transform:translateY(1px)}
+.btn2.red{background:#b3342b;border-color:#b3342b;color:#fff}
+.box .btn{background:linear-gradient(135deg,var(--ad-navy),var(--ad-navy2));color:#fff;border:1px solid var(--ad-gold);border-radius:12px;padding:11px 16px;font-weight:700;box-shadow:0 3px 10px rgba(20,33,58,.2)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--ad-line)}.item:last-child{border:0}
+.item small{display:inline-block;margin-top:2px}
+#msg{position:sticky;top:8px;padding:11px 16px;border-radius:12px;background:#e3f4e8;color:#14532d;display:none;z-index:9;box-shadow:0 4px 14px rgba(0,0,0,.12);font-weight:600}#msg.err{background:#fde7e5;color:#8a1c14}
 .day{display:grid;grid-template-columns:90px minmax(0,1fr) 40px;gap:6px;align-items:start;margin:6px 0}
+/* شريط التبويبات */
+.ad-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 6px;position:sticky;top:0;z-index:8;padding:8px 0;background:linear-gradient(var(--ad-bg) 85%,transparent)}
+.ad-tabs[hidden]{display:none}
+.ad-tabs .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:74px;padding:10px 6px;border:1px solid var(--ad-gold);border-radius:16px;background:linear-gradient(160deg,var(--ad-navy),var(--ad-navy2));color:#fff;font:inherit;font-size:.82rem;font-weight:600;line-height:1.25;text-align:center;cursor:pointer;box-shadow:0 4px 12px rgba(20,33,58,.22);transition:transform .12s}
+.ad-tabs .tb svg{width:24px;height:24px;stroke:var(--ad-gold2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ad-tabs .tb:active{transform:scale(.97)}
+.ad-tabs .tb.on{background:linear-gradient(160deg,var(--ad-gold2),var(--ad-gold));color:var(--ad-navy);box-shadow:0 6px 16px rgba(201,162,74,.45)}
+.ad-tabs .tb.on svg{stroke:var(--ad-navy)}
+.ad-tabs .tb.out{grid-column:1/-1;flex-direction:row;min-height:0;padding:10px;background:linear-gradient(160deg,#c0392b,#8f2a20);border-color:#e0786d}
+.item .row>*{flex:0 0 auto;padding:8px 14px}
+.ad-tabs .tb.out svg{stroke:#fff}
+@media(min-width:620px){.ad-tabs{grid-template-columns:repeat(6,1fr)}.ad-tabs .tb{min-height:80px}}
 </style>
 </head>
 <body class="admin">
-<div style="display:flex;align-items:center;gap:12px;margin:6px 0"><img src="images/admin-icon-192.png" alt="" width="64" height="64" style="border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.18)"><h1 style="margin:0">لوحة التحكم</h1></div>
+<div class="ad-head"><img src="images/admin-icon-192.png" alt="" width="60" height="60"><div><h1>لوحة التحكم</h1><small>اكتشف عُمان</small></div></div>
 <div id="msg"></div>
 
 <div class="box" id="setup">
@@ -33,7 +63,7 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
   <div class="row"><button class="btn2" id="save-tok" type="button">دخول</button><button class="btn2 red" id="out" type="button">تسجيل خروج</button></div>
 </div>
 
-<div class="row" id="tabs" hidden><button class="btn2" type="button" data-tab="prog" style="font-weight:700">برامج الرحلات</button><button class="btn2" type="button" data-tab="dest">الوجهات</button><button class="btn2" type="button" data-tab="ed">نصوص الموقع</button><button class="btn2" type="button" data-tab="cm">المجتمع</button><button class="btn2" type="button" data-tab="pl">بلس</button><button class="btn2" type="button" data-tab="md">التعليقات والتقييمات</button><button class="btn2 red" type="button" id="out2" style="flex:0 0 auto">خروج</button></div>
+<div class="ad-tabs" id="tabs" hidden><button class="tb on" type="button" data-tab="prog"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>برامج الرحلات</button><button class="tb" type="button" data-tab="dest"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>الوجهات</button><button class="tb" type="button" data-tab="ed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>نصوص الموقع</button><button class="tb" type="button" data-tab="cm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>المجتمع</button><button class="tb" type="button" data-tab="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>عُمان بلس</button><button class="tb" type="button" data-tab="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>التعليقات والتقييمات</button><button class="tb out" type="button" id="out2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>خروج</button></div>
 <div id="tab-prog">
 <div class="box" id="list-box" hidden><b>البرامج المنشورة</b><div id="list"></div></div>
 
@@ -411,8 +441,8 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
   <div class="box"><b>المشتركون <span id="pl-mc" class="muted"></span></b>
     <div id="pl-members" style="max-height:420px;overflow:auto;margin-top:8px"></div></div>
 </div>
-<script src="js/plus-core.js?v=175"></script>
-<script src="js/admin-plus.js?v=175"></script>
+<script src="js/plus-core.js?v=176"></script>
+<script src="js/admin-plus.js?v=176"></script>
 </div>
 
 <div id="tab-md" hidden>
@@ -421,9 +451,9 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
   <div class="box"><b>آخر التعليقات <span id="md-cc" class="muted"></span></b><div id="md-comments" style="max-height:420px;overflow:auto;margin-top:8px"></div></div>
   <div class="box"><b>آخر التقييمات <span id="md-rc" class="muted"></span></b><div id="md-reviews" style="max-height:420px;overflow:auto;margin-top:8px"></div></div>
 </div>
-<script src="js/admin-mod.js?v=175"></script>
+<script src="js/admin-mod.js?v=176"></script>
 </div>
-<script src="js/data.js?v=175"></script>
+<script src="js/data.js?v=176"></script>
 <script>
 (function(){
   var API='https://api.github.com', PATH='data/programs.json';
@@ -493,7 +523,7 @@ label{display:block;font-size:.9rem;margin:10px 0}input,textarea{display:block;w
   };
   $('out2').onclick=function(){$('out').click()};
   window.ADM={api:API,hdr:hdr,repo:function(){return repo},say:say,b64e:b64e,b64d:b64d};
-  [].forEach.call(document.querySelectorAll('#tabs [data-tab]'),function(b){b.onclick=function(){var t=b.dataset.tab;[].forEach.call(document.querySelectorAll('#tabs [data-tab]'),function(x){var e=$('tab-'+x.dataset.tab);if(e)e.hidden=x.dataset.tab!==t;x.style.fontWeight=x===b?'700':'400'})}});
+  [].forEach.call(document.querySelectorAll('#tabs [data-tab]'),function(b){b.onclick=function(){var t=b.dataset.tab;[].forEach.call(document.querySelectorAll('#tabs [data-tab]'),function(x){var e=$('tab-'+x.dataset.tab);if(e)e.hidden=x.dataset.tab!==t;x.classList.toggle('on',x===b)})}});
   tok=lsGet('ghTok');repo=lsGet('ghRepo')||'SKjgoo/OMAN.';$('repo').value=repo;
   if(tok){load().then(show).catch(function(e){say(e.message,true)})}
 })();
