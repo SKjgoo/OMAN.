@@ -65,6 +65,43 @@ document.addEventListener('DOMContentLoaded', () => {
     draw();
   }
 
+
+  /* ---------- صورة البروفايل ---------- */
+  async function renderAv(n) {
+    n = n || nameOf(me);
+    await SOCIAL.load([me.id]);
+    const p = SOCIAL.get(me.id);
+    $('ac-av').innerHTML = p ? `<img alt="" src="${SOCIAL.url(p)}?t=${Date.now() % 100000}">` : esc((n || '?').trim().charAt(0).toUpperCase());
+    $('ac-av-rm').hidden = !p;
+  }
+  const avMsg = (t, ok) => { const m = $('ac-av-msg'); m.textContent = t; m.style.color = ok ? '#14532d' : '#b3261e'; };
+  $('ac-av-up').onclick = () => $('ac-av-file').click();
+  $('ac-av-file').onchange = async (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    if (!/^image\//.test(f.type)) return avMsg('اختر صورة فقط.');
+    if (f.size > 12 * 1024 * 1024) return avMsg('الصورة كبيرة، اختر صورة أصغر من 12 ميجا.');
+    avMsg('جارٍ الرفع…', true); $('ac-av-up').disabled = true;
+    try {
+      const blob = await SOCIAL.square(f);
+      const path = `${me.id}/avatar-${Date.now()}.jpg`;
+      const up = await sb.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+      if (up.error) throw up.error;
+      const old = SOCIAL.get(me.id);
+      const r = await sb.from('profiles').upsert({ user_id: me.id, avatar_path: path, updated_at: new Date().toISOString() });
+      if (r.error) { await sb.storage.from('photos').remove([path]); throw r.error; }
+      if (old) sb.storage.from('photos').remove([old]);
+      SOCIAL.set(me.id, path); renderAv(); avMsg('تم تحديث صورتك ✓', true);
+    } catch (x) { avMsg('تعذّر رفع الصورة. حاول مرة ثانية.'); }
+    $('ac-av-up').disabled = false;
+  };
+  $('ac-av-rm').onclick = async () => {
+    const old = SOCIAL.get(me.id); if (!old || !confirm('إزالة صورة البروفايل؟')) return;
+    const r = await sb.from('profiles').upsert({ user_id: me.id, avatar_path: null, updated_at: new Date().toISOString() });
+    if (r.error) return avMsg('تعذّرت الإزالة.');
+    sb.storage.from('photos').remove([old]); SOCIAL.set(me.id, null); renderAv(); avMsg('تمت الإزالة.', true);
+  };
+
   /* ---------- مستخدم ---------- */
   async function user() {
     $('ac-guest').hidden = true; $('ac-user').hidden = false; $('ac-msg').textContent = '';
@@ -81,7 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
         else box.innerHTML = 'ليس لديك اشتراك بلس حاليًا. <a href="plus.html">فعّل عُمان بلس</a>';
       } catch (e) { /* */ }
     })();
-    $('ac-av').textContent = (n || '?').trim().charAt(0).toUpperCase();
+    renderAv(n);
     $('st-since').textContent = new Date(me.created_at).toLocaleDateString('ar', { year: 'numeric', month: 'short' });
     const { data, error } = await sb.from('photos').select('*, likes(count)').eq('user_id', me.id).order('created_at', { ascending: false });
     if (error) { $('ac-msg').textContent = 'تعذّر تحميل صورك.'; return; }

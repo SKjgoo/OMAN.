@@ -23,7 +23,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="أرشدني">
   <meta name="application-name" content="أرشدني">
-  <link rel="stylesheet" href="css/style.css?v=174">
+  <link rel="stylesheet" href="css/style.css?v=175">
 </head>
 <body class="has-rail" data-page="account">
   <div id="site-header"></div>
@@ -36,7 +36,9 @@
     <section id="ac-user" hidden>
       <div class="ac-card ac-head">
         <div class="ac-av" id="ac-av"></div>
-        <div><b id="ac-name"></b><br><small class="muted" dir="ltr" id="ac-email"></small><div id="ac-plus" style="margin-top:6px;font-size:.88rem"></div></div>
+        <div><b id="ac-name"></b><br><small class="muted" dir="ltr" id="ac-email"></small><div id="ac-plus" style="margin-top:6px;font-size:.88rem"></div>
+          <div class="ac-av-btns"><button class="btn light" id="ac-av-up" type="button">تغيير صورة البروفايل</button><button class="btn light" id="ac-av-rm" type="button" hidden>إزالة الصورة</button><input type="file" id="ac-av-file" accept="image/*" hidden></div>
+          <small class="muted" id="ac-av-msg" role="status"></small></div>
       </div>
       <div class="ac-stats">
         <div><b id="st-photos">0</b><span>صوري</span></div>
@@ -59,14 +61,15 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-  <script src="js/data.js?v=174"></script>
-  <script src="data/dest-extra.js?v=174"></script>
-  <script src="js/dest-apply.js?v=174"></script>
-  <script src="js/common.js?v=174"></script>
-  <script src="data/text-edits.js?v=174"></script>
-  <script src="js/text-edits.js?v=174"></script>
-  <script src="js/currency.js?v=174" defer></script>
-  <script src="js/plus-core.js?v=174"></script>
-  <script src="js/account.js?v=174"></script>
+  <script src="js/data.js?v=175"></script>
+  <script src="data/dest-extra.js?v=175"></script>
+  <script src="js/dest-apply.js?v=175"></script>
+  <script src="js/common.js?v=175"></script>
+  <script src="data/text-edits.js?v=175"></script>
+  <script src="js/text-edits.js?v=175"></script>
+  <script src="js/currency.js?v=175" defer></script>
+  <script src="js/plus-core.js?v=175"></script>
+  <script src="js/social.js?v=175"></script>
+  <script src="js/account.js?v=175"></script>
 </body>
 </html>

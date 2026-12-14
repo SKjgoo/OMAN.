@@ -99,6 +99,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const r = await sb.from('likes').select('photo_id').eq('user_id', me.id);
       (r.data || []).forEach(x => liked.add(x.photo_id));
     }
+    try { await SOCIAL.load(photos.map(p => p.user_id)); } catch (e) { /* */ }
     $('cm-msg').textContent = '';
     render();
   }
@@ -112,7 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <button type="button" class="cm-card${p.hidden ? ' is-hidden' : ''}" data-id="${p.id}">
         <img loading="lazy" src="${pub(p.kind === 'video' ? (p.thumb || p.path) : p.path)}" alt="${esc(p.place)}">${p.kind === 'video' ? '<span class="cm-play" aria-hidden="true">▶</span>' : ''}
         <span class="cm-likes">${liked.has(p.id) ? '♥' : '♡'} ${p.n}</span>
-        <span class="cm-cap"><b>${esc(p.place)}</b><small>${esc(p.user_name)}${badge(p)}</small></span>
+        <span class="cm-cap"><b>${esc(p.place)}</b><small>${SOCIAL.av(p.user_id, p.user_name)}${esc(p.user_name)}${badge(p)}</small></span>
       </button>`).join('');
     if (mode === 'map') drawMap(list);
     if (!list.length) $('cm-msg').textContent = photos.length ? 'لا توجد نتائج.' : 'كن أول من يشارك صورة أو مقطعًا!';
@@ -148,6 +149,38 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   $('cm-m-grid').onclick = () => setMode('grid'); $('cm-m-map').onclick = () => setMode('map');
 
+
+  /* ---------- التعليقات ---------- */
+  async function loadComments(d, p) {
+    const list = d.querySelector('#v-cl'), form = d.querySelector('#v-cf'), cn = d.querySelector('#v-cn');
+    const r = await sb.from('comments').select('id,user_id,user_name,body,created_at').eq('photo_id', p.id).order('created_at', { ascending: true }).limit(200);
+    if (r.error) { list.innerHTML = '<p class="muted">تعذّر تحميل التعليقات.</p>'; return; }
+    const rows = r.data || [];
+    await SOCIAL.load(rows.map(x => x.user_id));
+    const owner = me && p.user_id === me.id;
+    cn.textContent = rows.length ? '(' + rows.length + ')' : '';
+    list.innerHTML = rows.length ? rows.map(x => `<div class="cmt" data-id="${x.id}">${SOCIAL.av(x.user_id, x.user_name)}<div class="cmt-b"><b>${esc(x.user_name)}</b><small>${ago(x.created_at)}</small><p>${esc(x.body)}</p>${me && (x.user_id === me.id || owner || isAdmin()) ? '<button type="button" class="cmt-x">حذف التعليق</button>' : ''}</div></div>`).join('') : '<p class="muted">كن أول من يعلّق.</p>';
+    list.scrollTop = list.scrollHeight;
+    list.onclick = async (e) => {
+      const b = e.target.closest('.cmt-x'); if (!b || !confirm('حذف التعليق؟')) return;
+      const id = b.closest('.cmt').dataset.id;
+      const x = await sb.from('comments').delete().eq('id', id);
+      if (x.error) return;
+      loadComments(d, p);
+    };
+    if (!me) { form.innerHTML = '<p class="muted"><a href="#" id="v-cl-login">سجّل دخولك</a> لتعلّق.</p>'; const a = form.querySelector('#v-cl-login'); a.onclick = (e) => { e.preventDefault(); d.close(); authDlg(() => view(p.id)); }; return; }
+    form.innerHTML = '<div class="cmt-form"><textarea id="v-ct" maxlength="500" rows="1" placeholder="اكتب تعليقًا…"></textarea><button class="btn" id="v-cs" type="button">إرسال</button></div><p class="up-msg" id="v-cm" aria-live="polite"></p>';
+    const send = form.querySelector('#v-cs'), ta = form.querySelector('#v-ct'), msg = form.querySelector('#v-cm');
+    send.onclick = async () => {
+      const body = ta.value.trim(); if (!body) return;
+      send.disabled = true; msg.textContent = '';
+      const x = await sb.from('comments').insert({ photo_id: p.id, body });
+      send.disabled = false;
+      if (x.error) { msg.className = 'up-msg'; msg.textContent = /daily_limit/.test(x.error.message) ? 'وصلت الحد اليومي للتعليقات. حاول غدًا.' : 'تعذّر إرسال التعليق.'; return; }
+      ta.value = ''; loadComments(d, p);
+    };
+  }
+
   /* ---------- عرض الصورة ---------- */
   function view(id) {
     const p = photos.find(x => x.id === id); if (!p) return;
@@ -158,7 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="cm-v-info">
         <h3>${esc(p.place)}${p.hidden ? ' <small>(مخفية)</small>' : ''}</h3>
         ${p.caption ? `<p>${esc(p.caption)}</p>` : ''}
-        <p class="muted">${esc(p.user_name)}${badge(p)} • ${ago(p.created_at)} • ${esc(CM_CATS[p.category] || '')}</p>
+        <p class="muted">${SOCIAL.av(p.user_id, p.user_name)}${esc(p.user_name)}${badge(p)} • ${ago(p.created_at)} • ${esc(CM_CATS[p.category] || '')}</p>
         <div class="btn-row">
           <button class="btn" id="v-like" type="button">${liked.has(p.id) ? '♥' : '♡'} <span id="v-n">${p.n}</span></button>
           ${mine || isAdmin() ? '<button class="btn light" id="v-del" type="button">حذف</button>' : ''}
@@ -167,7 +200,11 @@ document.addEventListener('DOMContentLoaded', () => {
           <button class="btn light" id="v-x" type="button">إغلاق</button>
         </div>
         <p class="up-msg" id="v-m" aria-live="polite"></p>
+        <div class="cmt-wrap"><b>التعليقات <span id="v-cn"></span></b>
+          <div class="cmt-list" id="v-cl"><p class="muted">جارٍ التحميل…</p></div>
+          <div id="v-cf"></div></div>
       </div></div>`;
+    loadComments(d, p);
     const m = (t, ok) => { const x = d.querySelector('#v-m'); x.textContent = t; x.className = 'up-msg' + (ok ? ' ok' : ''); };
     d.querySelector('#v-x').onclick = () => d.close();
     d.querySelector('#v-like').onclick = async () => {
