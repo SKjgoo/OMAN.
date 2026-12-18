@@ -1309,3 +1309,15 @@ html[data-theme="dark"] .pl-warn{background:var(--note-bg);color:var(--note-ink)
 .rv-item p{margin:6px 0 0;line-height:1.7;overflow-wrap:anywhere}
 .rv-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .rv-head small{opacity:.7}
+
+/* تقييم على البطاقات */
+.dc-rate{color:#d4a62a;font-weight:700;font-size:.82em;margin-inline-start:6px;font-style:normal;white-space:nowrap}
+.dc-rate:empty{display:none}
+.hm-card .dc-rate{position:absolute;top:10px;inset-inline-end:10px;margin:0;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.55);color:#ffd35c;z-index:2}
+
+/* الطقس */
+.wx-now{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.wx-big{font-size:2.2rem;font-weight:700}
+.wx-sun{margin-inline-start:auto;text-align:start;line-height:1.8}
+.wx-days{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.wx-day{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:12px;background:var(--surface-2);text-align:center;font-size:.9rem}
+.wx-ic{font-size:1.5rem}

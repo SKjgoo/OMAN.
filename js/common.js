@@ -139,9 +139,9 @@ if (onProxy()) {
     a.href = u.href;
   }, true);
 }
-(function(){var s=document.createElement('script');s.src='js/emergency.js?v=176';s.defer=true;document.head.appendChild(s);})();
+(function(){var s=document.createElement('script');s.src='js/emergency.js?v=177';s.defer=true;document.head.appendChild(s);})();
 if (isPack(getLang()) && !onProxy()) {
-  document.write('<script src="js/i18n-' + getLang() + '.js?v=176"><\/script><script src="js/i18n-menu.js?v=176"><\/script><script src="js/i18n.js?v=176"><\/script>');
+  document.write('<script src="js/i18n-' + getLang() + '.js?v=177"><\/script><script src="js/i18n-menu.js?v=177"><\/script><script src="js/i18n.js?v=177"><\/script>');
 }
 if (getLang() !== 'ar') {
   document.documentElement.lang = getLang();
@@ -236,7 +236,7 @@ function destCard(d) {
     </div>
     <div class="card-body">
       <h3>${d.name}</h3>
-      <p class="loc">محافظة ${g.name}</p>
+      <p class="loc">محافظة ${g.name} <span class="dc-rate" data-rate="${d.id}"></span></p>
       <p>${d.summary}</p>
     </div>
   </a>`;
@@ -526,3 +526,34 @@ document.addEventListener('DOMContentLoaded', () => {
   { let pt; new MutationObserver(() => { clearTimeout(pt); pt = setTimeout(() => loadPhotos(), 60); }).observe(document.body, { childList: true, subtree: true }); }
   loadPhotos();
 });
+
+
+/* ---------- متوسط تقييم الوجهات (review_summary) ---------- */
+(function () {
+  const U = 'https://wwtxsbvnnizuwdyrqzkf.supabase.co/rest/v1/rpc/review_summary', K = 'sb_publishable_LT2tqeb-ZJyMk7vRqLv85A_g3MjSvex';
+  window.RATINGS = {};
+  window.RATINGS_READY = (async () => {
+    try {
+      let cached = null;
+      try { cached = JSON.parse(sessionStorage.getItem('rt_cache') || 'null'); } catch (e) { /* */ }
+      let rows;
+      if (cached && Date.now() - cached.t < 10 * 60 * 1000) rows = cached.d;
+      else {
+        const r = await fetch(U, { method: 'POST', headers: { apikey: K, 'Content-Type': 'application/json' }, body: '{}' });
+        if (!r.ok) return;
+        rows = await r.json();
+        try { sessionStorage.setItem('rt_cache', JSON.stringify({ t: Date.now(), d: rows })); } catch (e) { /* */ }
+      }
+      (rows || []).forEach(x => { window.RATINGS[x.dest_id] = { avg: Number(x.avg_stars), n: Number(x.n) }; });
+    } catch (e) { /* بدون تقييمات */ }
+  })();
+  function fill() {
+    document.querySelectorAll('.dc-rate:not([data-f])').forEach(el => {
+      const r = window.RATINGS[el.dataset.rate]; if (!r) return;
+      el.dataset.f = '1'; el.textContent = '★ ' + r.avg.toFixed(1) + ' (' + r.n + ')';
+    });
+  }
+  window.fillRatings = fill;
+  window.RATINGS_READY.then(fill);
+  document.addEventListener('DOMContentLoaded', () => { let t; new MutationObserver(() => { clearTimeout(t); t = setTimeout(fill, 80); }).observe(document.body, { childList: true, subtree: true }); });
+})();
