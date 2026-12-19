@@ -102,7 +102,7 @@
     });
     if (r.dropped) h += `<p class="pl-warn">لم تتسع ${r.dropped} وجهات لعدد أيامك؛ زد الأيام أو اختر إيقاعًا مكثفًا لتشملها.</p>`;
     h += '<p class="pl-note">المسافات والأزمنة تقديرية. تحقق من مواعيد العمل والطقس قبل الانطلاق.</p>';
-    h += '<div class="pl-act"><button class="btn small" id="pl-print" type="button">طباعة</button> <button class="btn small" id="pl-share" type="button">نسخ / مشاركة</button> <button class="btn small" id="pl-redo" type="button">تعديل الإجابات</button> <button class="btn small" id="pl-save" type="button">حفظ الجدول ★ بلس</button></div><p class="pl-note" id="pl-save-msg" role="status"></p>';
+    h += '<div class="pl-act"><button class="btn small" id="pl-print" type="button">طباعة</button> <button class="btn small" id="pl-share" type="button">نسخ / مشاركة</button> <button class="btn small" id="pl-redo" type="button">تعديل الإجابات</button> <button class="btn small" id="pl-save" type="button">حفظ الجدول ★ بلس</button> <input type="date" id="pl-start" aria-label="تاريخ بداية الرحلة"> <button class="btn small" id="pl-ics" type="button">تصدير للتقويم ★ بلس</button></div><p class="pl-note" id="pl-save-msg" role="status"></p>';
     const out = $('pl-out'); out.innerHTML = h; out.hidden = false;
     out.scrollIntoView({ behavior: 'smooth', block: 'start' });
     $('pl-print').onclick = () => window.print();
@@ -112,6 +112,7 @@
       try { if (navigator.share) await navigator.share({ title: 'جدولي في عُمان', text: t }); else { await navigator.clipboard.writeText(t); $('pl-share').textContent = 'تم النسخ'; } } catch (e) {}
     };
     $('pl-save').onclick = () => savePlan(o);
+    $('pl-ics').onclick = () => exportIcs(o, r);
     try { localStorage.setItem('planner_last', JSON.stringify({ ...o, int: [...o.int] })); } catch (e) {}
   }
 
@@ -144,6 +145,30 @@
     const { error } = await sb.from('saved_plans').insert({ title: planTitle(o), data: { ...o, int: [...o.int] } });
     if (error) { m.textContent = 'تعذّر الحفظ. حاول مرة أخرى.'; return; }
     m.textContent = 'تم حفظ الجدول في حسابك ✓'; loadSaved();
+  }
+  async function exportIcs(o, r) {
+    const m = $('pl-save-msg'); m.style.color = '';
+    const st0 = $('pl-start').value;
+    if (!st0) { m.textContent = 'اختر تاريخ بداية الرحلة أولًا.'; return; }
+    if (!window.PLUS) { m.textContent = 'تعذّر تحميل الخدمة.'; return; }
+    const s = await PLUS.status();
+    if (s.offline) { m.textContent = 'تعذّر الاتصال بالخدمة. حاول لاحقًا.'; return; }
+    if (!s.plus) { m.innerHTML = 'التصدير للتقويم لأعضاء بلس. ' + PLUS_LINK; return; }
+    const ymd = (dt) => dt.getUTCFullYear() + String(dt.getUTCMonth() + 1).padStart(2, '0') + String(dt.getUTCDate()).padStart(2, '0');
+    const esc2 = (t) => String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+    const b = new Date(st0 + 'T00:00:00Z');
+    let L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Discover Oman//AR', 'CALSCALE:GREGORIAN'];
+    r.days.forEach((dy, i) => {
+      const a = new Date(b.getTime() + i * 864e5), z = new Date(a.getTime() + 864e5);
+      L.push('BEGIN:VEVENT', 'UID:oman-' + ymd(b) + '-' + i + '@oman', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
+        'DTSTART;VALUE=DATE:' + ymd(a), 'DTEND;VALUE=DATE:' + ymd(z),
+        'SUMMARY:' + esc2('اليوم ' + (i + 1) + ': ' + dy.items.map(x => x.d.name).join(' ← ')),
+        'DESCRIPTION:' + esc2(dy.items.map(x => x.d.name + (x.d.duration ? ' (' + x.d.duration + ')' : '')).join('\n')), 'END:VEVENT');
+    });
+    L.push('END:VCALENDAR');
+    const blob = new Blob([L.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'oman-trip.ics'; document.body.appendChild(a); a.click(); a.remove();
+    m.textContent = 'تم تنزيل ملف التقويم ✓';
   }
   async function loadSaved() {
     const box = $('pl-saved'); if (!box || !window.PLUS) return;

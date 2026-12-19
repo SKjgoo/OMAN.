@@ -39,6 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <a class="btn ghost" href="${dirLink(d)}" target="_blank" rel="noopener">الاتجاهات إلى الموقع</a>
         <a class="btn ghost" href="trip.html?to=${'d:' + d.id}">خطّط الطريق إلى الموقع</a>
         <button class="btn ghost" id="share" type="button">↗ مشاركة</button>
+        <button class="btn ghost" id="fav" type="button" aria-pressed="false">♡ أضف للمفضلة</button>
       </div>
     </div>
   </section>
@@ -91,6 +92,11 @@ document.addEventListener('DOMContentLoaded', () => {
           <h2>نصائح قبل الزيارة</h2>
           <ul class="check-list tips-list">${d.tips.map(t => `<li>${t}</li>`).join('')}</ul>
         </div>
+        <div class="panel" id="pack-panel">
+          <h2>قائمة التجهيز</h2>
+          <ul class="check-list pack-list" id="pack-list"></ul>
+          <p class="pl-note">قائمة عامة للمساعدة؛ عدّلها حسب رحلتك.</p>
+        </div>
         ${d.id === 'masirah' ? `<div class="panel"><h2>كيف تصل؟</h2><p>الوصول إلى الجزيرة بالعبارة من شنة. تفقّد <a href="ferry.html">مواعيد وأسعار عبارات مصيرة</a> واحجز مسبقًا خصوصًا مع السيارة وفي العطل.</p></div>` : ''}
         ${(d.links && d.links.length) ? `<div class="panel"><h2>روابط مفيدة</h2><ul class="check-list">${d.links.map(l => `<li><a href="${l.u}" target="_blank" rel="noopener">${l.t}</a></li>`).join('')}</ul></div>` : ''}
       </div>
@@ -132,6 +138,34 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="grid">${nearby.map(n => destCard(n.d)).join('')}</div>
     </div>
   </section>`;
+
+  /* المفضلة */
+  const FK = 'fav_dests';
+  const favs = () => { try { return JSON.parse(localStorage.getItem(FK) || '[]'); } catch (e) { return []; } };
+  const favBtn = document.getElementById('fav');
+  function paintFav() { const on = favs().includes(d.id); favBtn.textContent = on ? '♥ في المفضلة' : '♡ أضف للمفضلة'; favBtn.setAttribute('aria-pressed', on); }
+  favBtn.onclick = () => { let f = favs(); f = f.includes(d.id) ? f.filter(x => x !== d.id) : f.concat(d.id); try { localStorage.setItem(FK, JSON.stringify(f)); } catch (e) {} paintFav(); };
+  paintFav();
+
+  /* قائمة التجهيز */
+  (function () {
+    const base = ['ماء كافٍ', 'واقي شمس وقبعة', 'شاحن متنقل', 'نسخة من الوثائق', 'أدوية شخصية', 'نقود احتياطية'];
+    const by = {
+      heritage: ['ملابس محتشمة', 'حذاء مريح للمشي', 'كاميرا'],
+      culture: ['ملابس محتشمة', 'حذاء مريح للمشي', 'كاميرا'],
+      museum: ['ملابس محتشمة', 'كاميرا', 'حذاء مريح للمشي'],
+      nature: ['حذاء مناسب للمشي والماء', 'ملابس احتياطية', 'كيس للنفايات', 'تحقق من الطقس قبل الذهاب'],
+      mountain: ['حذاء مشي متين', 'طبقة ملابس دافئة', 'وجبات خفيفة', 'مصباح يدوي', 'تحقق من الطقس قبل الذهاب'],
+      desert: ['ماء إضافي', 'غطاء للرأس والوجه', 'مصباح يدوي', 'خريطة دون اتصال', 'أخبر أحدًا بمسارك'],
+      sea: ['ملابس سباحة', 'منشفة', 'نظارة شمس', 'حذاء مائي']
+    };
+    const items = Array.from(new Set((by[d.cat] || []).concat(base)));
+    const key = 'pack_' + d.id; let st = {};
+    try { st = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) {}
+    const ul = document.getElementById('pack-list'); if (!ul) return;
+    ul.innerHTML = items.map((t, i) => `<li><label><input type="checkbox" data-i="${i}"${st[i] ? ' checked' : ''}> ${t}</label></li>`).join('');
+    ul.onchange = (e) => { st[e.target.dataset.i] = e.target.checked; try { localStorage.setItem(key, JSON.stringify(st)); } catch (x) {} };
+  })();
 
   /* الخريطة */
   const map = baseMap('destmap', { scrollWheelZoom: false });

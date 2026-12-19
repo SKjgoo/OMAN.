@@ -3,6 +3,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const $q = document.getElementById('q');
   const $gov = document.getElementById('gov');
   const $sort = document.getElementById('sort');
+  const $fav = document.getElementById('favonly');
+  const favSet = () => { try { return JSON.parse(localStorage.getItem('fav_dests') || '[]'); } catch (e) { return []; } };
   const $vr = document.getElementById('vronly');
   const $cats = document.getElementById('cats');
   const $count = document.getElementById('count');
@@ -33,6 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (activeCat && d.cat !== activeCat) return false;
       if ($gov.value && d.gov !== $gov.value) return false;
       if ($vr.checked && !d.vr) return false;
+      if ($fav && $fav.checked && !favSet().includes(d.id)) return false;
       if (q) {
         const hay = normalize([d.name, d.summary, d.desc.join(' '), govById(d.gov).name, CATEGORIES[d.cat].label].join(' '));
         if (!hay.includes(q)) return false;
@@ -54,7 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderChips();
     render();
   });
-  [$q, $gov, $vr, $sort].forEach(el => el && el.addEventListener('input', render));
+  [$q, $gov, $vr, $sort, $fav].forEach(el => el && el.addEventListener('input', render));
   if (window.RATINGS_READY) window.RATINGS_READY.then(() => { if ($sort && $sort.value === 'rating') render(); });
 
   renderChips();
