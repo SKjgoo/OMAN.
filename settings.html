@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(!t){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();</script>
+  <title>الإعدادات | اكتشف عُمان</title>
+  <meta name="description" content="خصّص الموقع: الألوان والخط والصوت والحركات.">
+  <meta name="theme-color" content="#f7f2ea">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_OM">
+  <meta property="og:title" content="عن المشروع | اكتشف عُمان">
+  <meta property="og:description" content="فكرة مشروع اكتشف عُمان، ميزاته التقنية، مصادره، وخطة استمراريته.">
+  <meta property="og:image" content="images/grand-mosque.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="أرشدني">
+  <meta name="application-name" content="أرشدني">
+  <link rel="stylesheet" href="css/style.css?v=180">
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
+<script defer src="js/appfx.js?v=180"></script>
+</head>
+<body class="has-rail" data-page="settings">
+  <div id="site-header"></div>
+
+        <section class="hero page-hero">
+    <div class="container">
+      <span class="eyebrow">خصّص تجربتك</span>
+      <h1>الإعدادات</h1>
+      <p class="lead">غيّر الألوان والخط والصوت والحركات على كيفك. تنحفظ في جهازك.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container st-grid">
+      <div class="panel"><h2>مظهر الموقع</h2>
+        <div class="st-row" id="st-mode"><button type="button" data-v="light">فاتح</button><button type="button" data-v="dark">داكن</button><button type="button" data-v="auto">حسب الجهاز</button></div>
+        <label class="st-sw"><input type="checkbox" id="st-contrast"> <span>تباين عالٍ (نصوص وحدود أوضح)</span></label>
+      </div>
+
+      <div class="panel"><h2>لون الموقع</h2>
+        <div class="st-colors" id="st-colors"></div>
+        <label class="st-custom">لون من اختيارك <input type="color" id="st-custom" value="#3a75d0"></label>
+      </div>
+
+      <div class="panel"><h2>حجم ونوع الخط</h2>
+        <label class="st-lbl">حجم الخط <b id="st-size-v">100%</b></label>
+        <input type="range" id="st-size" min="85" max="150" step="5" value="100">
+        <label class="st-lbl">نوع الخط</label>
+        <div class="st-row" id="st-font"><button type="button" data-v="cairo">الخط الافتراضي</button><button type="button" data-v="system">خط الجهاز</button><button type="button" data-v="serif">خط بحروف مزخرفة</button></div>
+        <label class="st-sw"><input type="checkbox" id="st-bold"> <span>خط أثقل</span></label>
+        <div class="st-prev" id="st-prev"><b>معاينة الخط</b><p>سلطنة عُمان بلد التاريخ والطبيعة: جبال وأودية وشواطئ وقلاع.</p></div>
+      </div>
+
+      <div class="panel"><h2>الصوت والحركة</h2>
+        <label class="st-sw"><input type="checkbox" id="st-sound"> <span>أصوات التفاعل (كتم الصوت: أطفئ الخيار)</span></label>
+        <label class="st-sw"><input type="checkbox" id="st-vib"> <span>اهتزاز خفيف عند اللمس</span></label>
+        <label class="st-sw"><input type="checkbox" id="st-anim"> <span>الحركات والانتقالات</span></label>
+        <label class="st-sw"><input type="checkbox" id="st-splash"> <span>شاشة البداية عند فتح التطبيق</span></label>
+        <button class="btn small" id="st-test" type="button">جرّب الصوت</button>
+      </div>
+
+      <div class="panel"><button class="btn ghost" id="st-reset" type="button">إعادة كل الإعدادات للأصل</button></div>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+
+  <script src="js/data.js?v=180"></script>
+  <script src="data/dest-extra.js?v=180"></script>
+  <script src="js/dest-apply.js?v=180"></script>
+  <script src="js/adventure-data.js?v=180"></script>
+  <script src="js/crafts-data.js?v=180"></script>
+  <script src="js/common.js?v=180"></script>
+  <script src="data/text-edits.js?v=180"></script>
+  <script src="js/text-edits.js?v=180"></script>
+  <script src="js/currency.js?v=180" defer></script>
+  <script src="js/settings.js?v=180"></script>
+</body>
+</html>

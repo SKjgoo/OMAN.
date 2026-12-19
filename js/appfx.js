@@ -1,8 +1,28 @@
-/* تجربة التطبيق: أصوات، اهتزاز، حركات، شاشة بداية */
+/* تجربة التطبيق: أصوات، اهتزاز، حركات، شاشة بداية + تطبيق الإعدادات */
 (function () {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const rd = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const ACC = { green: ['#1f7a4d', '#4fd08a'], red: ['#b3262d', '#f27a7f'], gold: ['#a9741a', '#e7b857'], purple: ['#6b3fa0', '#b794f4'], teal: ['#0f7c86', '#4cc3d9'], pink: ['#c2357a', '#f58fc0'] };
+  function ink(hex) { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#10181f' : '#ffffff'; }
+  function applyPrefs() {
+    const h = document.documentElement, st = h.style;
+    const sz = +rd('fx_size') || 100; st.fontSize = sz === 100 ? '' : sz + '%';
+    const fam = rd('fx_font') || 'cairo';
+    const FF = { system: "system-ui,'Segoe UI',Tahoma,Arial,sans-serif", serif: "'Traditional Arabic','Amiri','Noto Naskh Arabic',Georgia,serif" };
+    if (FF[fam]) { st.setProperty('--font-body', FF[fam]); st.setProperty('--font-head', FF[fam]); } else { st.removeProperty('--font-body'); st.removeProperty('--font-head'); }
+    h.classList.toggle('fx-bold', rd('fx_bold') === '1');
+    h.classList.toggle('fx-contrast', rd('fx_contrast') === '1');
+    h.classList.toggle('fx-noanim', rd('fx_anim') === '0');
+    const a = rd('fx_accent'); const dark = h.getAttribute('data-theme') === 'dark';
+    let col = null; if (a && ACC[a]) col = ACC[a][dark ? 1 : 0]; else if (a && /^#[0-9a-f]{6}$/i.test(a)) col = a;
+    if (col) { st.setProperty('--brand', col); st.setProperty('--brand-ink', ink(col)); } else { st.removeProperty('--brand'); st.removeProperty('--brand-ink'); }
+  }
+  window.FX_APPLY = applyPrefs; window.FX_ACC = ACC;
+  applyPrefs();
+})();
+(function () {
   const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || get('fx_anim', '1') === '0';
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   let soundOn = get('fx_sound', '1') === '1';
   let ctx;
   function ac() { if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ctx && ctx.state === 'suspended') ctx.resume(); return ctx; }
@@ -22,8 +42,8 @@
     open() { tone(420, 0, 0.1, 'sine', 0.04); tone(630, 0.08, 0.14, 'sine', 0.04); }
   };
   function play(n) { if (soundOn && SND[n]) SND[n](); }
-  function buzz(ms) { if (soundOn && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) {} } }
-  window.FX = { play, buzz };
+  function buzz(ms) { if (get('fx_vib', '1') === '1' && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) {} } }
+  window.FX = { play, buzz, setSound(v) { soundOn = v; } };
 
   /* موجة اللمس */
   function ripple(el, x, y) {
@@ -36,12 +56,11 @@
   }
   const SEL = '.btn,button,.chip,.hm-card,.dest-card,.nav a,.rail a,.bn a,a.card,.dc';
   document.addEventListener('pointerdown', (e) => {
-    const el = e.target.closest(SEL); if (!el || el.disabled || el.id === 'fx-snd') return;
+    const el = e.target.closest(SEL); if (!el || el.disabled || false) return;
     ripple(el, e.clientX, e.clientY);
   }, { passive: true });
 
   document.addEventListener('click', (e) => {
-    if (e.target.closest('#fx-snd')) return;
     const a = e.target.closest('a[href]');
     const cb = e.target.closest('input[type=checkbox],input[type=radio]');
     if (cb) { play(cb.checked ? 'on' : 'off'); buzz(10); return; }
@@ -71,17 +90,9 @@
     });
   }
 
-  /* زر الصوت */
-  function sndBtn() {
-    const b = document.createElement('button'); b.id = 'fx-snd'; b.type = 'button';
-    b.setAttribute('aria-label', 'الصوت'); b.textContent = soundOn ? '🔊' : '🔇';
-    b.onclick = () => { soundOn = !soundOn; try { localStorage.setItem('fx_sound', soundOn ? '1' : '0'); } catch (e) {} b.textContent = soundOn ? '🔊' : '🔇'; if (soundOn) { play('on'); buzz(10); } };
-    document.body.appendChild(b);
-  }
-
   /* شاشة البداية (عند فتح التطبيق فقط) */
   function splash() {
-    if (!standalone || reduce) return;
+    if (!standalone || reduce || get('fx_splash', '1') === '0') return;
     try { if (sessionStorage.getItem('fx_splash')) return; sessionStorage.setItem('fx_splash', '1'); } catch (e) {}
     const s = document.createElement('div'); s.id = 'fx-splash';
     s.innerHTML = '<img src="images/icon-192.png" alt=""><b>أرشدني</b><span>دليلك السياحي في عُمان</span>';
@@ -92,6 +103,6 @@
   window.addEventListener('pageshow', (e) => { document.body.classList.remove('fx-leave'); });
   document.addEventListener('DOMContentLoaded', () => {
     document.body.classList.add('fx-enter');
-    sndBtn(); splash(); reveal(); setTimeout(reveal, 600); setTimeout(reveal, 1800);
+    splash(); reveal(); setTimeout(reveal, 600); setTimeout(reveal, 1800);
   });
 })();

@@ -27,6 +27,7 @@ const NAV = [
   { href: 'hospitals.html',    label: 'المستشفيات',      key: 'hospitals', icon: '' },
   { href: 'partners.html',     label: 'رحلات وسيارات ومرشدون', key: 'partners', icon: '' },
   { href: 'about.html',        label: 'عن الموقع',        key: 'about',   icon: '' },
+  { href: 'settings.html',     label: 'الإعدادات',        key: 'settings', icon: '' },
   { href: 'plus.html',         label: 'عُمان بلس',       key: 'plus',    icon: '' },
   { href: 'planner.html',      label: 'منسّق الرحلة',    key: 'planner', icon: '' },
   { href: 'programs.html',     label: 'برامج الرحلات',   key: 'programs', icon: '' },
@@ -42,7 +43,7 @@ const RAIL_GROUPS = [
   ['تجارب ومغامرات', ['community', 'adv', 'eco', 'fun', 'crafts']],
   ['خطط رحلتك', ['plan', 'planner', 'ferry', 'programs', 'partners', 'vr']],
   ['خدماتك', ['safety', 'hospitals', 'access', '#fx', 'support']],
-  ['-', ['plus', 'about', 'account']],
+  ['-', ['plus', 'settings', 'about', 'account']],
   [null, ['sos']]
 ];
 const RAIL_LABELS = { dest: 'الوجهات السياحية', map: 'الخريطة التفاعلية', plan: 'مخطط الرحلات', adv: 'المغامرات', sos: 'الطوارئ SOS' };
@@ -139,9 +140,9 @@ if (onProxy()) {
     a.href = u.href;
   }, true);
 }
-(function(){var s=document.createElement('script');s.src='js/emergency.js?v=179';s.defer=true;document.head.appendChild(s);})();
+(function(){var s=document.createElement('script');s.src='js/emergency.js?v=180';s.defer=true;document.head.appendChild(s);})();
 if (isPack(getLang()) && !onProxy()) {
-  document.write('<script src="js/i18n-' + getLang() + '.js?v=179"><\/script><script src="js/i18n-menu.js?v=179"><\/script><script src="js/i18n.js?v=179"><\/script>');
+  document.write('<script src="js/i18n-' + getLang() + '.js?v=180"><\/script><script src="js/i18n-menu.js?v=180"><\/script><script src="js/i18n.js?v=180"><\/script>');
 }
 if (getLang() !== 'ar') {
   document.documentElement.lang = getLang();

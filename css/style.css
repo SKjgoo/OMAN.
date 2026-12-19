@@ -1342,3 +1342,23 @@ body.fx-leave{opacity:0;transition:opacity .14s ease}
 @keyframes fxpop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){body.fx-enter main,body.fx-enter .page{animation:none}.fx-rv{opacity:1;transform:none}}
 @media print{#fx-snd,#fx-splash{display:none}}
+/* ===== الإعدادات ===== */
+#fx-snd{display:none!important}
+html.fx-bold body{font-weight:600}
+html.fx-contrast{--muted:var(--text);--line:#6b7a8c}
+html.fx-contrast .panel,html.fx-contrast .btn{border:2px solid var(--line)}
+html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.fx-noanim .fx-rv{opacity:1!important;transform:none!important}
+.st-grid{display:grid;gap:16px;max-width:720px}
+.st-row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.st-row button{flex:1;min-width:90px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font:inherit;cursor:pointer}
+.st-row button.on,.st-colors button.on{outline:2px solid var(--brand);background:var(--surface);font-weight:700}
+.st-colors{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:6px 0 12px}
+.st-colors button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font:inherit;cursor:pointer}
+.st-colors i{width:30px;height:30px;border-radius:50%;display:block;border:2px solid rgba(255,255,255,.6);box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+.st-custom{display:flex;align-items:center;gap:10px}.st-custom input{width:48px;height:34px;border:none;background:none;padding:0}
+.st-lbl{display:flex;justify-content:space-between;margin:8px 0 4px}
+#st-size{width:100%}
+.st-sw{display:flex;gap:10px;align-items:center;padding:8px 0;cursor:pointer}
+.st-sw input{width:20px;height:20px;accent-color:var(--brand)}
+.st-prev{margin-top:12px;padding:12px;border-radius:12px;background:var(--surface-2)}
