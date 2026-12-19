@@ -1323,3 +1323,22 @@ html[data-theme="dark"] .pl-warn{background:var(--note-bg);color:var(--note-ink)
 .wx-ic{font-size:1.5rem}
 .pack-list li::before{content:none}.pack-list li{padding-inline-start:0}.pack-list label{display:flex;gap:8px;align-items:center;cursor:pointer}
 #pl-start{padding:6px 8px;border:1px solid var(--line,#ddd);border-radius:8px;font:inherit}
+/* ===== تجربة التطبيق ===== */
+.fx-host{overflow:hidden}
+.fx-rip{position:absolute;border-radius:50%;background:currentColor;opacity:.18;transform:scale(0);animation:fxr .6s ease-out forwards;pointer-events:none}
+@keyframes fxr{to{transform:scale(1);opacity:0}}
+body.fx-enter main,body.fx-enter .page{animation:fxin .38s ease-out both}
+@keyframes fxin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+body.fx-leave{opacity:0;transition:opacity .14s ease}
+.fx-rv{opacity:0;transform:translateY(18px);transition:opacity .5s ease,transform .5s ease}
+.fx-rv.fx-in{opacity:1;transform:none}
+.btn,.chip,.hm-card{transition:transform .15s ease,box-shadow .2s ease}
+.btn:active,.chip:active,.hm-card:active{transform:scale(.96)}
+#fx-snd{position:fixed;inset-inline-start:10px;bottom:76px;z-index:60;width:36px;height:36px;border-radius:50%;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.9);font-size:16px;line-height:1;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer}
+#fx-splash{position:fixed;inset:0;z-index:9999;background:#0d3b2a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .45s ease}
+#fx-splash img{width:104px;height:104px;border-radius:24px;animation:fxpop .7s cubic-bezier(.2,1.4,.4,1) both}
+#fx-splash b{font-size:1.8rem}#fx-splash span{opacity:.8}
+#fx-splash.out{opacity:0}
+@keyframes fxpop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){body.fx-enter main,body.fx-enter .page{animation:none}.fx-rv{opacity:1;transform:none}}
+@media print{#fx-snd,#fx-splash{display:none}}
