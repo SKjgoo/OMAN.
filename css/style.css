@@ -1445,3 +1445,7 @@ html[data-theme=dark] .ac-badge.off{background:var(--surface-2);color:var(--text
 .btn:not(.ghost):not(.light){background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 92%,#fff),color-mix(in srgb,var(--brand) 72%,#000));color:var(--brand-ink,#fff)}
 .btn.ghost{border-radius:999px}
 .page-hero p.lead{color:#f3ede0}
+.ac-who{padding-inline-end:50px}
+.ac-ed-av{display:flex;align-items:center;gap:14px;margin:6px 0 12px}
+.ac-ed-av .ac-av{width:72px;height:72px;font-size:1.9rem;border:3px solid var(--gold)}
+.ac-ed-btns{display:grid;gap:6px;justify-items:start}

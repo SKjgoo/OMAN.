@@ -71,17 +71,34 @@ document.addEventListener('DOMContentLoaded', () => {
     n = n || nameOf(me);
     await SOCIAL.load([me.id]);
     const p = SOCIAL.get(me.id);
-    $('ac-av').innerHTML = p ? `<img alt="" src="${SOCIAL.url(p)}?t=${Date.now() % 100000}">` : esc((n || '?').trim().charAt(0).toUpperCase());
+    const avh = p ? `<img alt="" src="${SOCIAL.url(p)}?t=${Date.now() % 100000}">` : esc((n || '?').trim().charAt(0).toUpperCase());
+    $('ac-av').innerHTML = avh; $('ac-av2').innerHTML = avh;
     $('ac-av-rm').hidden = !p;
   }
   const avMsg = (t, ok) => { const m = $('ac-av-msg'); m.textContent = t; m.style.color = ok ? '#14532d' : '#b3261e'; };
-  $('ac-av-up').onclick = () => $('ac-av-file').click();
+  const dlg = $('ac-edit-dlg');
+  $('ac-edit-open').onclick = () => { $('ac-name-in').value = nameOf(me); avMsg(''); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); };
+  $('ac-edit-x').onclick = () => dlg.close();
+  $('ac-photo-up').onclick = () => $('ac-av-file').click();
+  $('ac-edit-f').onsubmit = async (e) => {
+    e.preventDefault();
+    const nm = $('ac-name-in').value.trim().replace(/\s+/g, ' ');
+    if (nm.length < 2) return avMsg('الاسم قصير (حرفان على الأقل).');
+    if (nm === nameOf(me)) return avMsg('ما تغيّر الاسم.', true);
+    $('ac-save').disabled = true; avMsg('جارٍ الحفظ…', true);
+    const r = await sb.auth.updateUser({ data: { name: nm } });
+    $('ac-save').disabled = false;
+    if (r.error) return avMsg('تعذّر حفظ الاسم. حاول مرة ثانية.');
+    me = r.data.user || me; showName(); renderAv(nm);
+    try { await sb.rpc('rename_my_photos', { p_name: nm }); } catch (x) { /* */ }
+    avMsg('تم حفظ الاسم ✓', true);
+  };
   $('ac-av-file').onchange = async (e) => {
     const f = e.target.files && e.target.files[0]; e.target.value = '';
     if (!f) return;
     if (!/^image\//.test(f.type)) return avMsg('اختر صورة فقط.');
     if (f.size > 12 * 1024 * 1024) return avMsg('الصورة كبيرة، اختر صورة أصغر من 12 ميجا.');
-    avMsg('جارٍ الرفع…', true); $('ac-av-up').disabled = true;
+    avMsg('جارٍ الرفع…', true); $('ac-photo-up').disabled = true;
     try {
       const blob = await SOCIAL.square(f);
       const path = `${me.id}/avatar-${Date.now()}.jpg`;
@@ -93,7 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (old) sb.storage.from('photos').remove([old]);
       SOCIAL.set(me.id, path); renderAv(); avMsg('تم تحديث صورتك ✓', true);
     } catch (x) { avMsg('تعذّر رفع الصورة. حاول مرة ثانية.'); }
-    $('ac-av-up').disabled = false;
+    $('ac-photo-up').disabled = false;
   };
   $('ac-av-rm').onclick = async () => {
     const old = SOCIAL.get(me.id); if (!old || !confirm('إزالة صورة البروفايل؟')) return;
@@ -103,16 +120,20 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   /* ---------- مستخدم ---------- */
+  let isPlus = false;
+  function showName() {
+    const el = $('ac-name'); el.textContent = nameOf(me);
+    if (isPlus) el.insertAdjacentHTML('beforeend', ' <span class="cm-plus" role="img" aria-label="Plus"><i></i></span>');
+  }
   async function user() {
     $('ac-guest').hidden = true; $('ac-user').hidden = false; $('ac-msg').textContent = '';
     const n = nameOf(me);
-    $('ac-name').textContent = n; $('ac-email').textContent = me.email || '';
+    showName(); $('ac-email').textContent = me.email || '';
     (async () => {
       const box = $('ac-plus'); if (!box) return;
       try {
         const st = await PLUS.status(true);
-        const star = '<span class="cm-plus" role="img" aria-label="Plus"><i></i></span>';
-        if (st.plus) $('ac-name').insertAdjacentHTML('beforeend', ' ' + star);
+        isPlus = !!st.plus; showName();
         const ur = $('ac-until-row');
         if (st.plus && st.until) { box.textContent = 'عضوية فعّالة ✓'; box.className = 'ac-badge'; ur.hidden = false; $('ac-until').textContent = PLUS.fmtDate(st.until); }
         else if (st.plus) { box.textContent = 'حساب المشرف ✓'; box.className = 'ac-badge'; }
