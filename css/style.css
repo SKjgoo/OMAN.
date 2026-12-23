@@ -1431,3 +1431,17 @@ html[data-theme=dark] .ac-badge.off{background:var(--surface-2);color:var(--text
 .cm-card{border-radius:18px}
 .pl-hero{padding:44px 0 96px;background:linear-gradient(rgba(10,20,30,.4),rgba(10,20,30,.55) 62%,var(--bg) 100%),url(../images/account-hero.webp) center/cover no-repeat}
 .pl-first{margin-top:-60px}
+/* ===== أسلوب موحّد لكل الصفحات ===== */
+.hero.page-hero{text-align:center;background:linear-gradient(rgba(10,20,30,.4),rgba(10,20,30,.55) 70%,rgba(10,20,30,.7)),url(../images/account-hero.webp) center/cover no-repeat,var(--hero)}
+.page-hero h1{max-width:none;margin-inline:auto;text-shadow:0 2px 12px rgba(0,0,0,.55)}
+.page-hero h1::after,.pg-title h1::after,.dest-hero h1::after{content:"";display:block;width:110px;height:4px;border-radius:4px;background:var(--gold);margin:8px auto 0}
+.page-hero p.lead,.page-hero p{margin-inline:auto;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.page-hero .search-box,.page-hero .btn-row{margin-inline:auto;justify-content:center}
+.pg-title{background:linear-gradient(rgba(10,20,30,.4),rgba(10,20,30,.55) 70%,var(--bg) 100%),url(../images/account-hero.webp) center/cover no-repeat;color:#fff;padding:54px 16px 46px;margin-bottom:6px}
+.pg-title h1,.pg-title p{color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.pg-title svg{stroke:#fff}
+.dest-hero h1::after{margin-inline:0}
+.panel{border-radius:20px;box-shadow:var(--shadow)}
+.btn:not(.ghost):not(.light){background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 92%,#fff),color-mix(in srgb,var(--brand) 72%,#000));color:var(--brand-ink,#fff)}
+.btn.ghost{border-radius:999px}
+.page-hero p.lead{color:#f3ede0}
