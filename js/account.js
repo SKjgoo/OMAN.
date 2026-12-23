@@ -113,9 +113,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const st = await PLUS.status(true);
         const star = '<span class="cm-plus" role="img" aria-label="Plus"><i></i></span>';
         if (st.plus) $('ac-name').insertAdjacentHTML('beforeend', ' ' + star);
-        if (st.plus && st.until) box.innerHTML = '<b>اشتراكك فعّال ✓</b> · ينتهي في ' + esc(PLUS.fmtDate(st.until));
-        else if (st.plus) box.innerHTML = '<b>حساب المشرف ✓</b>';
-        else box.innerHTML = 'ليس لديك اشتراك بلس حاليًا. <a href="plus.html">فعّل عُمان بلس</a>';
+        const ur = $('ac-until-row');
+        if (st.plus && st.until) { box.textContent = 'عضوية فعّالة ✓'; box.className = 'ac-badge'; ur.hidden = false; $('ac-until').textContent = PLUS.fmtDate(st.until); }
+        else if (st.plus) { box.textContent = 'حساب المشرف ✓'; box.className = 'ac-badge'; }
+        else { box.innerHTML = '<a href="plus.html">فعّل عُمان بلس</a>'; box.className = 'ac-badge off'; }
       } catch (e) { /* */ }
     })();
     renderAv(n);
@@ -126,6 +127,8 @@ document.addEventListener('DOMContentLoaded', () => {
     $('st-photos').textContent = mine.length;
     $('st-likes').textContent = mine.reduce((a, p) => a + p.n, 0);
     $('ac-empty').hidden = mine.length > 0;
+    $('ac-cta-t').textContent = mine.length ? 'أضف صورة' : 'أضف صورتك الأولى';
+    try { const t = await sb.from('saved_plans').select('id', { count: 'exact', head: true }); $('st-trips').textContent = t.count || 0; } catch (e) { /* */ }
     $('ac-grid').innerHTML = mine.map(p => `
       <div class="cm-card${p.hidden ? ' is-hidden' : ''}">
         <img loading="lazy" src="${pub(p.path)}" alt="${esc(p.place)}">
@@ -152,7 +155,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const r = await sb.rpc('delete_my_account');
       if (r.error) throw r.error;
       await sb.auth.signOut(); alert('تم حذف حسابك.');
-    } catch (e) { alert('تعذّر حذف الحساب. حاول مرة ثانية.'); b.disabled = false; b.textContent = 'حذف حسابي'; }
+    } catch (e) { alert('تعذّر حذف الحساب. حاول مرة ثانية.'); b.disabled = false; b.textContent = 'حذف الحساب'; }
   };
 
   const NEXT = (new URLSearchParams(location.search).get('next') || '').match(/^[a-z-]+\.html$/) ? new URLSearchParams(location.search).get('next') : '';
