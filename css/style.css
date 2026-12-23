@@ -1405,3 +1405,29 @@ html[data-theme=dark] .ac-del{color:#ff8a80;border-color:#ff8a80}
 .ac-badge:empty{display:none}
 .ac-rows>div[hidden]{display:none}
 html[data-theme=dark] .ac-badge.off{background:var(--surface-2);color:var(--text)}
+/* ===== بلس والمجتمع: نفس أسلوب حسابي ===== */
+.ac-hero p{color:#fff;margin:.7em auto 0;max-width:520px;font-size:.98rem;text-shadow:0 2px 10px rgba(0,0,0,.6);padding:0 14px}
+.pl-hero{height:auto;min-height:250px;padding:44px 0 70px;display:grid;align-items:end}
+.pl-hero h1{display:inline-block}
+.pl-star{display:block;width:34px;height:34px;margin:0 auto 6px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.pl-star i{display:block;width:100%;height:100%;background:linear-gradient(135deg,#fff 0 33%,#d62828 33% 66%,#2e8b57 66%);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.pl-first{margin-top:-46px;position:relative;padding-top:0}
+.pl-grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:720px){.pl-grid{grid-template-columns:1fr 1fr}}
+.pl-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow);margin:0}
+.pl-card h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:1.05rem}
+.pl-card h3::before{content:"★";color:var(--gold);font-size:1.1em}
+.pl-card p{margin:0}
+.pl-card.pl-soon{border-style:dashed;background:color-mix(in srgb,var(--gold) 9%,var(--surface))}
+#pl-status.pl-card{border:1.5px solid var(--gold)}
+.pl-card details summary{cursor:pointer}
+#pl-redeem .btn,#pl-req .btn{background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 92%,#fff),color-mix(in srgb,var(--brand) 70%,#000));border-radius:16px;padding:.8em 1.4em}
+/* المجتمع */
+.cm-hero{background:linear-gradient(rgba(10,20,30,.35),rgba(10,20,30,.5) 68%,var(--bg) 100%),url(../images/account-hero.webp) center/cover no-repeat;padding:70px 16px 56px;margin:0}
+.cm-hero h1::after{content:"";display:block;width:110px;height:4px;border-radius:4px;background:var(--gold);margin:6px auto 0}
+.cm-add{background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 92%,#fff),color-mix(in srgb,var(--brand) 70%,#000));color:#fff;box-shadow:0 8px 20px -10px var(--brand);font-weight:700}
+.cm-main{margin-top:-34px;position:relative}
+.cm-tools{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:10px;box-shadow:var(--shadow)}
+.cm-card{border-radius:18px}
+.pl-hero{padding:44px 0 96px;background:linear-gradient(rgba(10,20,30,.4),rgba(10,20,30,.55) 62%,var(--bg) 100%),url(../images/account-hero.webp) center/cover no-repeat}
+.pl-first{margin-top:-60px}
