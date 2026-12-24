@@ -45,12 +45,21 @@ document.addEventListener('DOMContentLoaded', async () => {
   /* رمز الدولة: 40 دولة، الأسماء تتغير حسب لغة الموقع */
   const CC = [['OM',968],['SA',966],['AE',971],['KW',965],['QA',974],['BH',973],['EG',20],['JO',962],['LB',961],['IQ',964],['SY',963],['YE',967],['PS',970],['MA',212],['DZ',213],['TN',216],['LY',218],['SD',249],['IN',91],['PK',92],['BD',880],['ID',62],['PH',63],['TR',90],['IR',98],['US',1],['CA',1],['GB',44],['DE',49],['FR',33],['IT',39],['ES',34],['RU',7],['CN',86],['JP',81],['KR',82],['NL',31],['MY',60],['SG',65],['AU',61]];
   (function () {
-    const sel = $('pr-cc'); if (!sel) return;
+    const hid = $('pr-cc'), btn = $('pr-cc-btn'), pop = $('cc-pop'), q = $('cc-q'), ul = $('cc-list'); if (!hid) return;
     let dn = null; try { dn = new Intl.DisplayNames([typeof getLang === 'function' ? getLang() : 'ar'], { type: 'region' }); } catch (e) { /* */ }
     const flag = (c) => String.fromCodePoint(...c.split('').map(ch => 127397 + ch.charCodeAt(0)));
-    sel.innerHTML = CC.map(([c, d]) => '<option value="' + d + '" data-c="' + c + '">' + flag(c) + ' ' + (dn ? (dn.of(c) || c) : c) + ' +' + d + '</option>').join('');
-    let want = 'OM'; try { const r = (navigator.language || '').split('-')[1]; if (r && CC.some(x => x[0] === r.toUpperCase())) want = r.toUpperCase(); } catch (e) { /* */ }
-    const o = sel.querySelector('option[data-c="' + want + '"]'); if (o) o.selected = true;
+    const items = CC.map(([c, d]) => ({ c, d, n: (dn && dn.of(c)) || c }));
+    let cur = 'OM'; try { const r = (navigator.language || '').split('-')[1]; if (r && CC.some(x => x[0] === r.toUpperCase())) cur = r.toUpperCase(); } catch (e) { /* */ }
+    const set = (c) => { const it = items.find(x => x.c === c) || items[0]; cur = it.c; hid.value = it.d; btn.innerHTML = '<span>' + flag(it.c) + '</span><b>+' + it.d + '</b><i aria-hidden="true">▾</i>'; };
+    const draw = () => { const t = q.value.trim().toLowerCase().replace(/^\+/, ''); ul.innerHTML = items.filter(x => !t || x.n.toLowerCase().includes(t) || String(x.d).startsWith(t) || x.c.toLowerCase() === t).map(x => '<li role="option" data-c="' + x.c + '"' + (x.c === cur ? ' aria-selected="true"' : '') + '><span>' + flag(x.c) + '</span><em>' + x.n + '</em><b>+' + x.d + '</b></li>').join('') || '<li class="cc-none">-</li>'; };
+    const close = () => { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+    btn.onclick = () => { if (pop.hidden) { q.value = ''; draw(); pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); setTimeout(() => q.focus(), 30); } else close(); };
+    q.oninput = draw;
+    pop.addEventListener('click', (e) => e.preventDefault()); /* لا يُعيد الـ label الضغط على الزر */
+    ul.onclick = (e) => { const li = e.target.closest('li[data-c]'); if (!li) return; set(li.dataset.c); close(); $('pr-phone').focus(); };
+    document.addEventListener('click', (e) => { if (!e.target.closest('.cc-box')) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    set(cur);
   })();
   $('pl-req').addEventListener('submit', async (e) => {
     e.preventDefault();
