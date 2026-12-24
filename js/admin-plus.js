@@ -21,7 +21,9 @@
   }
   function msgFor(name, code, days) {
     return 'مرحبًا ' + name + '،\nكود تفعيل عُمان بلس الخاص بك (' + dayName(days) + '):\n\n' + code +
-      '\n\nسجّل دخولك في الموقع، ثم افتح صفحة «عُمان بلس» وأدخل الكود. الكود يفرّق بين الحروف الكبيرة والصغيرة.\nرابط الصفحة: ' + location.origin + '/plus.html';
+      '\n\nسجّل دخولك في الموقع، ثم افتح صفحة «عُمان بلس» وأدخل الكود. الكود يفرّق بين الحروف الكبيرة والصغيرة.\nرابط الصفحة: ' + location.origin + '/plus.html' +
+      '\n\n— — —\n\nHello ' + name + ',\nYour Oman Plus activation code (' + days + ' days):\n\n' + code +
+      '\n\nSign in on the website, open the "Oman Plus" page and enter the code. The code is case-sensitive.\nLink: ' + location.origin + '/plus.html';
   }
   let sb = null, reqs = [], codes = [], members = [], users = {}, started = false;
 

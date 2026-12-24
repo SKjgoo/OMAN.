@@ -42,11 +42,25 @@ document.addEventListener('DOMContentLoaded', async () => {
     } catch (x) { m.textContent = 'تعذّر الاتصال. حاول لاحقًا.'; }
     btn.disabled = false;
   });
+  /* رمز الدولة: 40 دولة، الأسماء تتغير حسب لغة الموقع */
+  const CC = [['OM',968],['SA',966],['AE',971],['KW',965],['QA',974],['BH',973],['EG',20],['JO',962],['LB',961],['IQ',964],['SY',963],['YE',967],['PS',970],['MA',212],['DZ',213],['TN',216],['LY',218],['SD',249],['IN',91],['PK',92],['BD',880],['ID',62],['PH',63],['TR',90],['IR',98],['US',1],['CA',1],['GB',44],['DE',49],['FR',33],['IT',39],['ES',34],['RU',7],['CN',86],['JP',81],['KR',82],['NL',31],['MY',60],['SG',65],['AU',61]];
+  (function () {
+    const sel = $('pr-cc'); if (!sel) return;
+    let dn = null; try { dn = new Intl.DisplayNames([typeof getLang === 'function' ? getLang() : 'ar'], { type: 'region' }); } catch (e) { /* */ }
+    const flag = (c) => String.fromCodePoint(...c.split('').map(ch => 127397 + ch.charCodeAt(0)));
+    sel.innerHTML = CC.map(([c, d]) => '<option value="' + d + '" data-c="' + c + '">' + flag(c) + ' ' + (dn ? (dn.of(c) || c) : c) + ' +' + d + '</option>').join('');
+    let want = 'OM'; try { const r = (navigator.language || '').split('-')[1]; if (r && CC.some(x => x[0] === r.toUpperCase())) want = r.toUpperCase(); } catch (e) { /* */ }
+    const o = sel.querySelector('option[data-c="' + want + '"]'); if (o) o.selected = true;
+  })();
   $('pl-req').addEventListener('submit', async (e) => {
     e.preventDefault();
     const m = $('pl-req-msg'); m.style.color = '#b3261e';
-    const row = { name: $('pr-name').value.trim(), phone: $('pr-phone').value.trim(), email: $('pr-email').value.trim() || null, note: $('pr-note').value.trim() || null };
-    if (!/^[0-9+ ()-]{6,20}$/.test(row.phone)) { m.textContent = 'اكتب رقم الجوال بشكل صحيح (أرقام فقط).'; return; }
+    let raw = $('pr-phone').value.trim().replace(/[\u0660-\u0669]/g, (ch) => String(ch.charCodeAt(0) - 0x660));
+    let digits = raw.replace(/\D/g, '');
+    if (/^(\+|00)/.test(raw)) { digits = digits.replace(/^00/, ''); }
+    else { digits = digits.replace(/^0+/, ''); digits = ($('pr-cc') ? $('pr-cc').value : '968') + digits; }
+    const row = { name: $('pr-name').value.trim(), phone: '+' + digits, email: $('pr-email').value.trim() || null, note: $('pr-note').value.trim() || null };
+    if (!/^[0-9+ ()-]{6,20}$/.test(raw) || digits.length < 9 || digits.length > 15) { m.textContent = 'اكتب رقم الجوال بشكل صحيح (أرقام فقط).'; return; }
     const btn = e.target.querySelector('button'); btn.disabled = true;
     try {
       const sb = await PLUS.client();

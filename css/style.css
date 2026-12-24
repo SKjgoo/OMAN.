@@ -1449,3 +1449,6 @@ html[data-theme=dark] .ac-badge.off{background:var(--surface-2);color:var(--text
 .ac-ed-av{display:flex;align-items:center;gap:14px;margin:6px 0 12px}
 .ac-ed-av .ac-av{width:72px;height:72px;font-size:1.9rem;border:3px solid var(--gold)}
 .ac-ed-btns{display:grid;gap:6px;justify-items:start}
+.pr-phone{display:flex;gap:6px;direction:ltr}
+.pr-phone select{flex:0 0 46%;min-width:0;padding:.6em .4em;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);font:inherit}
+.pr-phone input{flex:1;min-width:0}
